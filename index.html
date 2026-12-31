@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Full Stack Revision</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Overpass+Mono&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--sea:light-dark(#bfe3ee,#14303b);--land:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#eaf3f2);--soft:light-dark(#47606c,#a5bcc4);--line:light-dark(#c9d3cc,#2b444f);--pin:light-dark(#b80d69,#ff7dbd);--ok:light-dark(#8a4313,#e9a878);--code:light-dark(#edf2ea,#07131a);--on:light-dark(#fff,#13242e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--land);color:var(--ink);font:17px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--sea);padding:clamp(24px,4vw,48px) max(5vw,16px) 20px}
+header>div,main{max-width:940px;margin:auto}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 8px;font-weight:800}
+header p{margin:0 0 18px;max-width:62ch}
+.bar{height:12px;border-radius:6px;background:var(--land);overflow:hidden;display:flex}
+.bar i{background:var(--ok)}.bar b{background:var(--pin)}
+#count{margin:8px 0 18px;font-weight:600;font-size:15px}
+.tools{display:flex;flex-wrap:wrap;gap:10px}
+input,select,button{font:inherit;font-size:16px;color:var(--ink);background:var(--land);border:1px solid var(--soft);border-radius:8px;min-height:44px;padding:6px 14px}
+input{flex:1 1 220px}button{cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--land);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--pin);outline-offset:2px}
+main{padding:0 0 80px}
+.wrap{padding:0 max(5vw,16px)}
+h2{font-size:26px;line-height:1.15;margin:36px 0 8px;font-weight:800;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+h2 small{font-size:15px;font-weight:400;color:var(--soft);flex:none}
+details{border-top:1px solid var(--line)}details:last-child{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;list-style:none;padding:14px 0;display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;font-weight:600;line-height:1.35}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";color:var(--pin);font-size:22px;line-height:1}
+details[open]>summary::before{content:"\2212"}
+.st{font-size:14px;font-weight:600;white-space:nowrap}.st.k{color:var(--ok)}.st.r{color:var(--pin)}
+.ans{padding:0 0 20px 32px;max-width:72ch}
+.ans p{margin:0 0 10px}.ans ul{margin:0 0 10px;padding-left:20px}.ans li{margin:4px 0}
+pre{background:var(--code);padding:14px;border-radius:8px;overflow-x:auto;font-size:14px;line-height:1.5;margin:0 0 12px}
+code{font-family:"Overpass Mono",ui-monospace,monospace;font-size:.92em}
+p code,li code,summary code{background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.src{color:var(--soft);font-size:15px}
+.mark{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+#none{padding:40px 0;font-size:18px}
+figure{margin:14px 0 18px;max-width:560px}figure svg{display:block;width:100%;height:auto}figcaption{font-size:15px;color:var(--soft);margin-top:8px}
+svg text{font:600 13px Overpass,system-ui,sans-serif;fill:currentColor}svg text.thot{fill:var(--on)}
+svg rect,svg line,svg polyline{fill:none;stroke:currentColor;stroke-width:1.4}svg rect.fill{fill:var(--sea)}svg rect.hot{fill:var(--pin);stroke:var(--pin)}svg .dash{stroke-dasharray:4 4}
+#list h2,#notes h3{font-size:21px;line-height:1.2;margin:26px 0 8px}#notes h4{font-size:17px;margin:20px 0 4px;color:var(--pin)}#notes .ans>h4:first-child{margin-top:4px}#notes summary{font-size:19px}#notes .go{display:grid;gap:8px;justify-items:start}#notes .go button{text-align:left}h2+.src{margin:0 0 12px}
+#road summary{grid-template-columns:22px minmax(0,1fr) auto}#road summary em{display:block;font-style:normal;font-weight:400;font-size:15px;color:var(--soft)}
+#road .now>summary>span:nth-child(1){color:var(--pin)}
+#road label{display:grid;grid-template-columns:24px 130px minmax(0,1fr);gap:10px;align-items:center;min-height:44px;cursor:pointer}
+#road label span{color:var(--soft);font-size:15px}#road input{flex:none;width:22px;height:22px;min-height:0;margin:0;accent-color:var(--pin)}
+#road input:checked~b{text-decoration:line-through;color:var(--soft)}#road b{font-weight:600}
+@media(max-width:600px){#road label{grid-template-columns:24px minmax(0,1fr);row-gap:0;padding:6px 0}#road label span{grid-column:2}#road label b{grid-column:2}#road input{grid-row:1/3}.ans{padding-left:0}summary{grid-template-columns:18px minmax(0,1fr)}.st{grid-column:2}.st:empty{display:none}}
+</style></head><body>
+<header><div>
+<h1>Full Stack Revision</h1>
+<p>Your roadmap, then notes for each topic, then the questions. Say your answer aloud, tap to check it, and mark the ones you missed.</p>
+<div class="bar" id="bar" aria-hidden="true"></div>
+<p id="count" role="status"></p>
+</div></header>
+<div class="wrap"><main>
+<h2><span>10-day roadmap</span><small id="done"></small></h2>
+<p class="src">Five one-hour sessions a day. Tick each one when you finish it.</p>
+<div id="road"></div>
+<h2><span>Topic notes</span><small id="ncount"></small></h2>
+<p class="src">The full explanation of each topic, with a diagram and a simple example. New topics are added as we cover them.</p>
+<div id="notes"></div>
+<h2 id="qs"><span>Theory questions</span></h2>
+<div class="tools">
+<input id="q" type="search" placeholder="Search questions and answers" aria-label="Search questions and answers">
+<select id="day" aria-label="Study day"></select>
+<select id="topic" aria-label="Topic"></select>
+<button id="must" aria-pressed="false">Most asked only</button>
+<button id="prac" aria-pressed="false">Practised</button>
+<button id="only" aria-pressed="false">To revise only</button>
+<button id="all" aria-pressed="false">Open all</button>
+</div>
+<div id="list"></div></main></div>
+<script>
+/* TO ADD A QUESTION: append {id,d,t,q,a,c,f,s} to QS. Never change an existing id: saved marks use it.
+   d = study day, t = topic, a = answer (lines starting "- " become bullets, backticks become code),
+   p = 1 if practised together, w = 1 if missed at first, c = code (optional), f = likely follow-up (optional), s = where it was reported (optional). */
+const KINDS=['DSA','Frontend','Backend','Design','Build it live'];
+const ORDER=[1,2,3,4,0]; // display order: DSA last. Saved ticks use the column number, so do not reorder PLAN.
+const PLAN=[
+['2026-12-30','Arrays, hashmaps','Closures, scope, `this`','Node event loop, streams','System design basics','Counter and todo list'],
+['2026-12-31','Two pointers','Promises, async, event loop','Express middleware, errors','Caching, Redis','`Promise.all` and retry'],
+['2027-01-01','Sliding window','Polyfills, debounce, throttle','REST design, validation','Docker basics','Debounced search box'],
+['2027-01-02','Strings','React hooks, rendering','JWT, auth, security','Docker for a MERN app','Express API with login'],
+['2027-01-03','Stacks, queues','React performance','MongoDB schema design','Design a URL shortener','Infinite scroll'],
+['2027-01-04','Linked lists','State management','MongoDB indexes','AWS: EC2, S3, IAM','Multi-step form'],
+['2027-01-05','Binary search','TypeScript for React','Aggregation, transactions','AWS deploy, CI/CD','Nested comments'],
+['2027-01-06','Trees','Next.js, SSR, web vitals','Queues, scaling, rate limits','Design a chat or feed','Rate limiter'],
+['2027-01-07','Recursion, graphs','Frontend system design','Debugging, testing, logging','Your project stories','Kanban board'],
+['2027-01-08','Mixed revision','Mock: frontend','Mock: backend','Mock: system design','Full timed mock round']];
+/* TOPIC NOTES. To add one: {id,d,g,h,s:[[heading,text,code?],...],r:[question ids]}. Same text rules as QS below.
+   d = study day, g = session name, h = topic title, s = headed parts, r = questions to practise. */
+const NOTES=[
+{id:'note-scope',d:1,g:'JavaScript',h:'Scope: var, let and const',s:[
+['What is it?',`Scope is the part of the code where a variable can be used.`],
+['Simple example',`Think of rooms in a house. A \`let\` or \`const\` stays in the room where you made it, meaning the nearest \`{ }\`. A \`var\` can be used anywhere in the house, meaning the whole function.`,`if (true) {
+  var a = 1;
+  let b = 2;
+}
+console.log(a);        // 1
+console.log(typeof b); // "undefined": b does not exist out here`],
+['The main differences',`- \`var\`: whole function, can be declared twice, \`undefined\` before its line.
+- \`let\`: nearest block, value can change, error before its line.
+- \`const\`: nearest block, cannot be reassigned. You can still change what is inside an object or array.`],
+['The scope chain',`When a variable is not found in the current scope, JavaScript looks in the scope outside it, and so on up to the global scope. It goes by where the function is written, not where it is called. This is called lexical scope.`],
+['Interview line',`"\`var\` is function-scoped, and \`let\` and \`const\` are block-scoped. I use \`const\` by default and \`let\` when the value must change."`]],r:['js-var-let','js-loop-var','p1-loopfix','p1-chain']},
+{id:'note-closure',d:1,g:'JavaScript',h:'Closures',s:[
+['What is it?',`A closure is a function that remembers the variables from the place where it was created, even after the outer function has finished.`],
+['Simple example',`Think of a school bag. When a function leaves home, it carries the variables around it in its bag, and can use them anywhere.`,`function makeCounter() {
+  let count = 0;            // goes into the bag
+  return () => ++count;
+}
+const next = makeCounter();
+console.log(next()); // 1
+console.log(next()); // 2`],
+['Two rules to remember',`- It keeps the variable itself, not a copy. If the value changes later, the function sees the new value.
+- Each call to the outer function packs a new bag. Two counters never share a count.`],
+['Where is it used?',`Debounce, \`once\`, memoise, private data, event handlers and React hooks.`],
+['Interview line',`"A closure is a function that remembers the variables from where it was created. I have used it for debounce, where the timer id stays private between calls."`]],r:['js-closure','p1-live','p1-counters','p1-once']},
+{id:'note-hoisting',d:1,g:'JavaScript',h:'Hoisting',s:[
+['What is it?',`Before running the code, JavaScript registers all the declarations in it. That is hoisting. What you get by using a name too early depends on how it was declared.`],
+['Simple example',`Think of a guest list written before a party. All the names are on it from the start, but not every guest has arrived.
+- \`function\`: already at the party. You can use it.
+- \`var\`: the chair is there but empty. You get \`undefined\`.
+- \`let\` and \`const\`: the door is locked until they arrive. You get a \`ReferenceError\`.`,`greet();               // "hello"
+console.log(a);        // undefined
+function greet() { console.log("hello"); }
+var a = 5;`],
+['What is the temporal dead zone?',`The time between entering a block and reaching the \`let\` or \`const\` line. Touching the variable in that time throws a \`ReferenceError\`.`],
+['Interview line',`"Function declarations can be used before their line, \`var\` is \`undefined\`, and \`let\` and \`const\` throw a ReferenceError because they are in the temporal dead zone."`]],r:['js-tdz','p1-hoist','p1-shadow']},
+{id:'note-this',d:1,g:'JavaScript',h:'The this keyword',s:[
+['What is it?',`\`this\` is the object a function is working for. It is decided by how the function is called, not where it is written.`],
+['Simple example',`\`this\` is like the word "me". Who it means depends on who is speaking. Look left of the dot on the line where the function is called.`,`const shop = {
+  name: "Chai Point",
+  open() { console.log(this.name); }
+};
+shop.open(); // "Chai Point": shop is left of the dot`],
+['When is it lost?',`When nothing is left of the dot. \`const fn = shop.open; fn();\` copies only the function, so \`this\` is \`undefined\` in strict mode and you get a \`TypeError\`. Fix it with \`shop.open.bind(shop)\`.`],
+['What about arrow functions?',`They have no \`this\` of their own. They use the one from the code around them, which is why they work well inside \`setTimeout\` and \`map\`.`],
+['call, apply and bind',`- \`call\`: run now, with separate arguments.
+- \`apply\`: run now, with an array.
+- \`bind\`: get a new function to run later.`],
+['Interview line',`"\`this\` depends on how a function is called. Arrow functions do not have their own, so they take it from the surrounding scope."`]],r:['js-this','p1-dot','p1-lost','p1-timer','js-bind']},
+{id:'note-bind',d:1,g:'JavaScript',h:'call, apply and bind',s:[
+['What is it?',`Three ways to choose \`this\` yourself when you call a function.`],
+['Simple example',`You lend your bike to a friend. The bike is the same, but the rider changes. \`call\`, \`apply\` and \`bind\` let you say who the rider is.`,`function greet(city, time) {
+  console.log(this.name, city, time);
+}
+const user = { name: "Asha" };
+
+greet.call(user, "Pune", "morning");     // runs now, separate values
+greet.apply(user, ["Pune", "morning"]);  // runs now, one array
+const later = greet.bind(user, "Pune");  // gives a function for later
+later("evening");
+// Asha Pune morning
+// Asha Pune morning
+// Asha Pune evening`],
+['How to remember',`- \`call\`: values separated by commas.
+- \`apply\`: values in an array.
+- \`bind\`: a new function to run later.`],
+['They may ask: write bind yourself',`Return a new function that remembers \`fn\`, \`obj\` and the first values. It is a closure. This is the simple version, which does not support \`new\`.`,`Function.prototype.myBind = function (obj, ...first) {
+  const fn = this;
+  return function (...rest) {
+    return fn.apply(obj, [...first, ...rest]);
+  };
+};
+
+function add(a, b) { return this.base + a + b; }
+console.log(add.myBind({ base: 10 }, 1)(2)); // 13`],
+['Interview line',`"\`call\` and \`apply\` run the function now. \`bind\` returns a new function with \`this\` fixed."`]],r:['js-bind']},
+{id:'note-proto',d:1,g:'JavaScript',h:'Prototypes and inheritance',s:[
+['What is it?',`Every object has a link to another object, called its prototype. If JavaScript cannot find a property on the object, it looks on the prototype, then on the next one, until the end.`],
+['Simple example',`You need an umbrella. You look in your own bag. If it is not there, you ask your parent, and then your grandparent. The same search happens for properties.`,`const parent = { greet() { return "Hello from " + this.name; } };
+const child = Object.create(parent);   // child links to parent
+child.name = "Asha";
+
+console.log(child.greet());                  // Hello from Asha
+console.log(Object.hasOwn(child, "greet"));  // false: it is on the parent`],
+['Why it is useful',`Methods are stored once and shared. \`[1, 2].map\` works because every array links to \`Array.prototype\`.`],
+['What about class?',`\`class\` is an easier way to write the same thing. Its methods go on the prototype, and \`extends\` links one prototype to another.`,`class Animal { speak() { return "sound"; } }
+class Dog extends Animal {}
+const d = new Dog();
+
+console.log(d.speak());                                          // sound
+console.log(Object.getPrototypeOf(d) === Dog.prototype);         // true`],
+['Interview line',`"Objects look up missing properties through the prototype chain. Classes use the same system underneath."`]],r:['js-proto']},
+{id:'note-single',d:1,g:'Node.js',h:'How one thread serves many requests',s:[
+['What is it?',`Node runs your JavaScript on one thread. It can still serve many users, because it does not stand and wait for slow work such as a database or a file.`],
+['Simple example',`Think of a restaurant with one waiter. The waiter gives your order to the kitchen and goes to the next table. When the food is ready, a bell rings and the waiter brings it.
+- Waiter: your JavaScript thread.
+- Kitchen: the database, network and file system.
+- Bell: the callback or promise.`,`app.get("/user", async (req, res) => {
+  const user = await db.findUser(req.query.id); // waiting: the thread is free
+  res.json(user);
+});`],
+['When does it go wrong?',`When the waiter has to cook. A long loop or a big calculation keeps the thread busy, so every user waits.
+- Blocks: \`readFileSync\`, big loops, sorting millions of items.
+- Does not block: \`await fetch()\`, \`await db.find()\`.`],
+['Interview line',`"Node runs JavaScript on one thread, but I/O is non-blocking. CPU-heavy work is the weak point, because it blocks the event loop."`]],r:['node-single','p1-block']},
+{id:'note-loop',d:1,g:'Node.js',h:'Event loop',s:[
+['What is it?',`The event loop decides what runs next when several things are ready.`],
+['The order',`- First: normal code, top to bottom.
+- Second: \`process.nextTick\`.
+- Third: promises, meaning \`.then\` and the code after \`await\`.
+- Then the phases: \`setTimeout\` in timers, \`setImmediate\` in check.
+From the main script, \`setTimeout(0)\` and \`setImmediate\` can come in either order. Inside a file callback, \`setImmediate\` is always first.`],
+['Simple example',`Draw three boxes and put each line into one: Now, Microtasks, Timers. Then read the boxes from top to bottom.`,`setTimeout(() => console.log("timer"), 0);           // Timers
+Promise.resolve().then(() => console.log("promise")); // Microtasks
+console.log("normal");                                // Now
+// normal, promise, timer`],
+['The async/await rule',`An \`async\` function runs like normal code until its first \`await\`. Everything after the \`await\` goes into the Microtasks box.`],
+['Interview line',`"Synchronous code runs first, then microtasks, with \`nextTick\` before promises. Then come timers, I/O and \`setImmediate\`. Microtasks are cleared after every callback."`]],r:['p1-order','p1-order2','node-order']},
+{id:'note-phases',d:1,g:'Node.js',h:'Event loop phases: timers, poll, check and the rest',s:[
+['What is it?',`After the normal code is done, Node goes round and round through 6 phases. Each phase has its own queue of callbacks. Microtasks are the extra 7th step: they run after every callback, between the phases.`],
+['Simple example',`Think of a security guard walking round a building with 6 rooms. In each room the guard finishes the waiting work and then goes to the next. After every single task, the guard checks the phone for urgent messages. Those are the microtasks.`],
+['The 6 phases in order',`- 1. Timers: \`setTimeout\` and \`setInterval\` callbacks whose time is up.
+- 2. Pending callbacks: a few system callbacks delayed from the last round, such as some network errors.
+- 3. Idle, prepare: used only inside Node. You never write code for it.
+- 4. Poll: results from files, network and database. Node can wait here when there is nothing else to do.
+- 5. Check: \`setImmediate\` callbacks.
+- 6. Close: closing events, such as \`socket.on("close")\`.`],
+['The extra step: microtasks',`After every callback, Node empties \`process.nextTick\` first and then the promises. Only then does it go on.`],
+['Example you can run',`The file callback runs in poll. The check phase comes right after poll, so \`setImmediate\` runs before \`setTimeout\`, which must wait for the next round.`,`const fs = require("fs");
+
+fs.readFile(__filename, () => {
+  console.log("1. poll: file is ready");
+  setTimeout(() => console.log("4. timers"), 0);
+  setImmediate(() => console.log("3. check"));
+  Promise.resolve().then(() => console.log("2. microtask"));
+});`],
+['Which ones to remember',`Timers, poll and check. Those three answer almost every question. Name the other three to show that you know the full list.
+- Senior detail: since Node 20, timers run after poll in each round. The list above is still the order the Node docs show.`],
+['Interview line',`"The loop has six phases: timers, pending callbacks, idle and prepare, poll, check and close. \`nextTick\` and promises are not phases. They run after every callback."`]],r:['node-phases','node-order']},
+{id:'note-worker',d:1,g:'Node.js',h:'Worker threads',s:[
+['What is it?',`A worker thread runs heavy JavaScript on another thread, so the main thread stays free for users.`],
+['Simple example',`The restaurant hires a second cook. The waiter hands over the heavy dish and keeps serving tables.`,`// worker.js
+const { parentPort, workerData } = require("worker_threads");
+let count = 0;
+for (let i = 0; i < workerData; i++) count++;
+parentPort.postMessage(count);          // send the answer
+
+// main.js
+const { Worker } = require("worker_threads");
+const worker = new Worker("./worker.js", { workerData: 3_000_000_000 });
+worker.on("message", answer => console.log("Answer:", answer));
+worker.on("error", err => console.log("Failed:", err.message));
+console.log("I am free to do other work"); // prints first`],
+['When to use it?',`- Use it for heavy calculation: building a big Excel file, resizing images, parsing a huge file.
+- Do not use it for database or API calls. They only wait, so \`await\` is enough.`],
+['Worker, child process or cluster?',`- Worker thread: one heavy calculation in JavaScript.
+- Child process: run another program, such as \`ffmpeg\`.
+- Cluster: several copies of your server, to use all CPU cores for more traffic.`],
+['In production',`Keep a small pool of workers and reuse them. Starting a new one for every request is slow. Input and results are copied, so avoid sending huge objects.`],
+['Interview line',`"I use worker threads for CPU-heavy work, because it would block the event loop. For I/O, \`await\` already frees the thread."`]],r:['node-workers','p1-choose']},
+{id:'note-stream',d:1,g:'Node.js',h:'Streams',s:[
+['What is it?',`A stream reads or writes data in small pieces instead of all at once.`],
+['Simple example',`Think of YouTube. The video plays while it is still loading. You do not wait for the full download.`,`// Without a stream: the whole file goes into memory
+const data = fs.readFileSync("movie.mp4");
+
+// With a stream: one small piece at a time
+const stream = fs.createReadStream("movie.mp4");`],
+['When to use it?',`- Small file, such as a config: read it normally.
+- Big file, such as a video, export or large CSV: use a stream, or the server can run out of memory.`],
+['How to send a big file to a user',`Use \`pipeline(from, to)\`. It moves the data, stops on errors and cleans up.`,`const { pipeline } = require("stream/promises");
+
+app.get("/download", async (req, res) => {
+  try {
+    await pipeline(fs.createReadStream("movie.mp4"), res);
+  } catch (err) {
+    console.error(err);
+  }
+});`],
+['What is backpressure?',`If water flows in faster than it flows out, the bucket overflows. Backpressure closes the tap until there is room again. \`pipeline\` does this for you.`],
+['The four types',`- Readable: data comes out, such as reading a file.
+- Writable: data goes in, such as \`res\`.
+- Transform: changes data on the way, such as gzip.
+- Duplex: both ways, such as a network socket.`],
+['Interview line',`"I use streams for large files, because they send data in small pieces and keep memory use low. \`pipeline\` handles backpressure and errors."`]],r:['node-streams','p1-crash','node-backpressure']},
+{id:'note-pool',d:1,g:'Node.js',h:'The libuv thread pool',s:[
+['What is it?',`Your JavaScript has one thread, but Node also keeps a small team of 4 helper threads for work the operating system cannot do in the background by itself.`],
+['Simple example',`The restaurant has one waiter and 4 kitchen helpers. If 5 heavy orders arrive together, the fifth waits until a helper is free.`],
+['What uses the pool?',`- Uses it: most file work (\`fs\`), password hashing (\`crypto.pbkdf2\`, \`crypto.scrypt\`), compression (\`zlib\`) and \`dns.lookup\`.
+- Does not use it: normal network work, such as HTTP requests. The operating system handles that.`],
+['How to change the size',`Set \`UV_THREADPOOL_SIZE\` before Node starts.`,`UV_THREADPOOL_SIZE=8 node server.js`],
+['Thread pool or worker thread?',`The pool runs Node's own built-in work. You do not write code for it. A worker thread runs your own JavaScript.`],
+['Interview line',`"libuv has a pool of 4 threads by default, used for files, crypto and compression. I can raise it with \`UV_THREADPOOL_SIZE\`."`]],r:['node-pool']},
+{id:'note-cluster',d:1,g:'Node.js',h:'Process vs thread, cluster and child process',s:[
+['What is it?',`- Process: a running program with its own memory.
+- Thread: a worker inside a process. Threads of one process can share memory.`],
+['Simple example',`A process is a separate restaurant with its own kitchen. A thread is one more cook in the same restaurant.`],
+['Cluster',`Runs several copies of your server on one port, so all CPU cores are used. Each copy has its own memory, so keep sessions in Redis, not in a variable.`,`const cluster = require("cluster");
+const http = require("http");
+const os = require("os");
+
+if (cluster.isPrimary) {
+  for (let i = 0; i < os.availableParallelism(); i++) cluster.fork();
+  cluster.on("exit", () => cluster.fork());   // replace a copy that dies
+} else {
+  http.createServer((req, res) => res.end("ok")).listen(3000);
+}`],
+['Child process',`Runs another program. \`spawn\` runs any command and streams its output. \`fork\` starts a Node file and adds a message channel.`],
+['Concurrency or parallelism?',`- Concurrency: one waiter looks after many tables by switching between them. This is Node's event loop.
+- Parallelism: several waiters work at the same moment. This is worker threads or cluster.`],
+['Interview line',`"Node is concurrent on one thread. For parallel work I use worker threads for a heavy task, and cluster or more containers for more traffic."`]],r:['node-workers','p1-choose']},
+{id:'note-events',d:1,g:'Node.js',h:'EventEmitter and Buffer',s:[
+['What is it?',`- \`EventEmitter\`: lets one part of the code announce that something happened, and other parts react.
+- \`Buffer\`: raw bytes in memory. Files and streams use it, because an image is not text.`],
+['Simple example',`An emitter is a school bell. It rings once, and everyone who is listening reacts. \`on\` means listen, \`emit\` means ring.`,`const EventEmitter = require("events");
+const shop = new EventEmitter();
+
+shop.on("order", item => console.log("Cook", item));
+shop.on("order", item => console.log("Bill", item));
+shop.emit("order", "tea");
+// Cook tea
+// Bill tea
+
+console.log(Buffer.from("Hi")); // <Buffer 48 69>`],
+['Things to know',`- \`emit\` runs the listeners straight away, one after another. It is not asynchronous.
+- If you emit \`error\` and nobody listens, Node throws it and the process can crash.
+- Adding a listener on every request and never removing it is a common memory leak.`],
+['Interview line',`"Streams and HTTP servers in Node are event emitters. I always handle the \`error\` event."`]],r:['p1-emitter']},
+{id:'note-modules',d:1,g:'Node.js',h:'CommonJS vs ES modules',s:[
+['What is it?',`Two ways to share code between files. CommonJS (\`require\`) is Node's older way. ES modules (\`import\`) are the standard JavaScript way.`],
+['Simple example',`Think of a flight. \`import\` is checked-in luggage: it is handed over before take-off. \`require\` is ordering food during the flight: you can ask at any time.`,`// CommonJS
+const add = require("./math");
+module.exports = add;
+
+// ES modules
+import add from "./math.js";
+export default add;`],
+['The main differences',`- CommonJS loads while the code is running, so \`require\` can sit inside an \`if\`.
+- ES modules are resolved before the code runs, so \`import\` must be at the top level of the file.
+- ES modules allow \`await\` at the top level, and let bundlers remove unused code (tree shaking).
+- To use ES modules in Node, add \`"type": "module"\` to \`package.json\` or name the file \`.mjs\`.`],
+['Loading a file only when needed',`Use \`import()\` with brackets. It runs like a function and returns a promise. In React this is called code splitting: a heavy page downloads only when someone opens it.`,`// inside an if: allowed
+if (user.isAdmin) {
+  const { default: report } = await import("./report.js");
+  report();
+}
+
+// React
+const ChartPage = lazy(() => import("./ChartPage"));
+<Suspense fallback={<p>Loading...</p>}><ChartPage /></Suspense>`],
+['Interview line',`"CommonJS uses \`require\` and loads at run time. ES modules use \`import\` and are resolved before the code runs, so bundlers can remove unused code."`]],r:['node-modules','p1-dynimport']},
+{id:'note-sd',d:1,g:'System design',h:'What system design is, and its building blocks',s:[
+['What is it?',`System design is planning how the parts of an app work together, so that it stays fast, does not go down, and can handle more users.`],
+['Simple example',`You run a tea stall alone. That works for 10 customers. For 1,000 you need more staff, someone to guide the queue, and tea made in advance.`],
+['The building blocks',`- Load balancer: shares requests between servers. The person guiding the queue.
+- Server: runs your Node and Express code. The staff.
+- Cache (Redis): keeps popular data ready. Tea made in advance.
+- Database (MongoDB): stores data permanently. The store room.
+- File storage (S3): keeps photos and files.`],
+['Two ways to handle more users',`- Vertical scaling: make one server bigger. Simple, but it has a limit.
+- Horizontal scaling: add more servers behind a load balancer.`],
+['Interview line',`"System design is choosing the parts of an app and how they connect, so that it stays fast and reliable as users grow."`]],r:['sd-scaling']},
+{id:'note-lb',d:1,g:'System design',h:'Load balancer and health checks',s:[
+['What is it?',`It stands in front of your servers and sends each request to one of them.`],
+['Simple example',`A bank opens 3 counters. A person at the door says, "You go to counter 1, you to counter 2." If counter 2 closes, that person sends people only to 1 and 3.`],
+['What it does',`- Shares the work, often in turn: 1, 2, 3, 1, 2, 3.
+- Skips broken servers, by using health checks.
+- Gives users one address, whatever number of servers you have.`],
+['What happens when a server crashes?',`The load balancer asks each server every few seconds if it is OK. After a few failed checks it stops sending users there. Most users notice nothing. A few whose request was on that server may see an error.`,`app.get("/health", (req, res) => res.send("OK"));`],
+['Interview line',`"The load balancer runs health checks. If a server fails them, it stops getting traffic, so one crash does not take the app down."`]],r:['sd-lb']},
+{id:'note-stateless',d:1,g:'System design',h:'Stateless servers: sessions and files',s:[
+['What is it?',`A stateless server keeps no user data in its own memory or folders. So any server can handle any user.`],
+['Simple example',`Counter 1 writes your details in a private notebook. Next time you are sent to counter 3, and that person asks, "Who are you?"`],
+['The problem',`- Login kept in Server 1's memory: on Server 3 the user looks logged out.
+- Photo saved in Server 1's folder: on Server 3 the photo does not load. It fails only sometimes, depending on the server you reach.`],
+['The fix: use a shared place',`- Login session: Redis, or a JWT that the browser sends each time.
+- Uploaded files: S3. The database stores only the link or key.
+- Users and orders: the database.`],
+['Interview line',`"I do not store anything important on the server itself, so I can add or remove servers safely."`]],r:['p1-stateless','p1-photos']},
+{id:'note-cache',d:1,g:'System design',h:'Cache with Redis',s:[
+['What is it?',`A cache keeps a copy of popular data in a very fast place, usually memory.`],
+['Simple example',`A flask of ready tea. Most customers get it straight away. You make fresh tea only when the flask is empty.`],
+['How it works (cache-aside)',`- Look in Redis first.
+- Found (cache hit): return it.
+- Not found (cache miss): ask the database, save a copy in Redis, then return it.`,`const saved = await redis.get("top-products");
+if (saved) return res.json(JSON.parse(saved));             // hit
+
+const products = await Product.find().sort({ sales: -1 }).limit(10);
+await redis.set("top-products", JSON.stringify(products), { EX: 60 });
+res.json(products);                                        // miss`],
+['The weak point',`The copy can be old. \`EX: 60\` deletes it after 60 seconds. This limit is called the TTL. When the data changes, delete the copy too.
+Do not use a cache where the value must be exact, such as the balance just before a payment.`],
+['Interview line',`"I check Redis first. On a miss I read the database and save a copy with a TTL. When the data changes, I delete the copy."`]],r:['p1-cache','be-cache']},
+{id:'note-steps',d:1,g:'System design',h:'How to answer a design question in 5 steps',s:[
+['What is it?',`"Design Instagram" has no single right answer. The interviewer wants to see how you think, so follow the same steps every time.`],
+['Simple example',`A good builder does not start with bricks. First come the questions: how many people, how many floors, what budget? Then the plan.`],
+['The 5 steps (45 minutes)',`- 1. Ask: features and size. About 5 minutes.
+- 2. APIs and data: main routes and what you store. 10 minutes.
+- 3. Draw: load balancer, servers, cache, database. 10 minutes.
+- 4. Go deeper into one or two hard parts. 15 minutes.
+- 5. Weak points: what can break, and how you fix it. 5 minutes.`],
+['What to ask first',`- Features: "Do we need only restaurant and menu listing, or also orders and tracking?"
+- Size: "How many users and orders per day?"`],
+['Interview line',`"Before I design anything, may I ask a few questions about the features and the number of users?"`]],r:['sd-approach']},
+{id:'note-mono',d:1,g:'System design',h:'Monolith vs microservices',s:[
+['What is it?',`- Monolith: the whole backend is one app.
+- Microservices: the backend is split into small apps that talk to each other.`],
+['Simple example',`A monolith is one restaurant kitchen that cooks everything. Microservices are a food court: if the pizza stall closes, the dosa stall still works, but there are more stalls to manage.`],
+['Main differences',`- Build and debug: monolith is easier.
+- Deploy: monolith goes out together, services go out alone.
+- More load: copy the whole monolith, or only the busy service.
+- Good for: monolith for a small team or new app, services for many teams.`],
+['Interview line',`"I would start with a monolith, because it is quicker to build and debug. I would split out a service only when one part needs to scale or deploy on its own."`]],r:['sd-monolith']},
+{id:'note-idem',d:1,g:'System design',h:'Idempotency and avoiding a double payment',s:[
+['What is it?',`An action is idempotent if doing it many times gives the same result as doing it once.`],
+['Simple example',`- Lift button: press it five times, and the lift still goes to that floor once. Idempotent.
+- Ordering tea: say "one tea" five times, and you get five teas. Not idempotent.`],
+['In REST APIs',`- GET, PUT and DELETE are idempotent.
+- POST is not. Each call usually creates something new. A payment is a POST.`],
+['The problem',`The user pays, the internet drops before "success" arrives, and they refresh and pay again. Disabling the button does not help, because the refresh brings it back.`],
+['The fix: an idempotency key',`Use one key per order, such as the order id. Every retry sends the same key. Save the key first, then charge. If two taps arrive together, only one can save the key.`,`const paymentSchema = new mongoose.Schema({
+  key: { type: String, unique: true },   // can't be saved twice
+  status: String,
+});
+const Payment = mongoose.model("Payment", paymentSchema);
+
+app.post("/pay", async (req, res) => {
+  const key = req.get("Idempotency-Key");
+  if (!key) return res.status(400).json({ error: "Key is missing" });
+
+  try {
+    await Payment.create({ key, status: "pending" });   // 1. save the key
+  } catch (err) {
+    if (err.code !== 11000) throw err;                  // some other error
+    const old = await Payment.findOne({ key });
+    return res.json({ status: old.status });            // repeat: don't charge
+  }
+
+  await chargeCard(key);                                // 2. charge
+  await Payment.updateOne({ key }, { status: "paid" }); // 3. mark as paid
+  res.json({ status: "paid" });
+});`],
+['What if the server crashes after charging?',`The payment stays pending. Ask the payment provider for the real status and update it. Do not just charge again.`],
+['Interview line',`"I use one idempotency key per order with a unique index. I save the key before charging, so retries and double taps cannot charge twice."`]],r:['sd-idempotency','p1-idem','be-rest']},
+{id:'note-cap',d:1,g:'System design',h:'Consistency and the CAP idea',s:[
+['What is it?',`When data is kept on several servers, a change takes a moment to reach all of them.
+- Strong consistency: everyone always sees the newest value.
+- Eventual consistency: some people see the old value for a short time.`],
+['Simple example',`A shop has two branches with their own price boards. If the phone line between them breaks, a branch can stop selling until the line is back, or keep selling at a price that may be old.`],
+['What CAP says',`When the network between servers breaks, you must choose:
+- Consistency: refuse some requests, so nobody sees wrong data.
+- Availability: keep answering, with data that may be old.`],
+['Which one to choose?',`- Strong: payments, seat booking, stock at checkout.
+- Eventual: likes, view counts, feeds.`],
+['Interview line',`"For payments I choose consistency. For likes and feeds I accept slightly old data, so that the app stays available."`]],r:['sd-consistency']},
+{id:'note-build',d:1,g:'React, build it live',h:'How to do a live build round',s:[
+['What is it?',`You share your screen and build a small React app while the interviewer watches.`],
+['Simple example',`It is like cooking on a TV show. The dish matters, but people also watch how you work and listen to you explain it.`],
+['How to work, every time',`- 1. Repeat the task in your own words.
+- 2. Say which state you need.
+- 3. Build the smallest working version first.
+- 4. Then handle edge cases, such as empty input.
+- 5. Check every point of the task, and look at the screen, before you say "done".`],
+['Full todo list',`Plan the state first: the typed text, and the list of todos.`,`import { useState } from "react";
+
+export default function App() {
+  const [text, setText] = useState("");
+  const [todos, setTodos] = useState([]);
+
+  function addTodo(e) {
+    e.preventDefault();                 // stop the page from reloading
+    const name = text.trim();
+    if (!name) return;                  // no empty todos
+    setTodos((prev) => [...prev, { id: Date.now(), name, completed: false }]);
+    setText("");
+  }
+
+  function toggleTodo(id) {
+    setTodos((prev) =>
+      prev.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t))
+    );
+  }
+
+  function deleteTodo(id) {
+    setTodos((prev) => prev.filter((t) => t.id !== id));
+  }
+
+  return (
+    <div>
+      <h1>Todo App</h1>
+      <form onSubmit={addTodo}>
+        <input
+          value={text}
+          placeholder="Type your todo..."
+          onChange={(e) => setText(e.target.value)}
+        />
+        <button type="submit">Add</button>
+      </form>
+      <ul>
+        {todos.map((todo, index) => (
+          <li key={todo.id}>
+            <input
+              type="checkbox"
+              checked={todo.completed}
+              onChange={() => toggleTodo(todo.id)}
+            />
+            <span style={{ textDecoration: todo.completed ? "line-through" : "none" }}>
+              {index + 1}. {todo.name}
+            </span>
+            <button onClick={() => deleteTodo(todo.id)}>Delete</button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}`],
+['What they may ask you to add',`- Filter: All, Active and Completed.
+- Save the todos in \`localStorage\`.
+- Edit a todo.`],
+['Interview line',`"First I will plan the state, then build the smallest version that works, and then handle the edge cases."`]],r:['p1-setstate','p1-keys']},
+{id:'note-setstate',d:1,g:'React, build it live',h:'useState: count + 1 or c => c + 1?',s:[
+['What is it?',`During one render, \`count\` is a fixed value. Calling \`setCount\` does not change it straight away. React queues the update and renders again.`],
+['Simple example',`Think of a number on a board.
+- \`setCount(count + 1)\` means "write 1 on the board". Say it three times, and the board shows 1.
+- \`setCount(c => c + 1)\` means "add 1 to the board". Say it three times, and it shows 3.`],
+['Asked very often',`\`count\` is 0 and the user clicks once. The answer is 2. The second line writes the same 1 again, so one increase is lost.`,`function handleClick() {
+  setCount(count + 1);      // write 1
+  setCount(count + 1);      // write 1 again
+  setCount((c) => c + 1);   // add 1 → 2
+}`],
+['Interview line',`"When the new state depends on the old one, I use the function form, so I always get the latest value."`]],r:['p1-setstate','re-render']},
+{id:'note-keys',d:1,g:'React, build it live',h:'Keys in a list: why not the index?',s:[
+['What is it?',`A key is a name tag for each row. When the list changes, React uses the tags to know which row is which.`],
+['Simple example',`Asha, Ravi and Meena sit in a row. With the index as key, the tag is the seat number. Asha leaves and the others move up, so React thinks the last seat is gone. With an id as key, React knows that Asha is gone.`],
+['What goes wrong',`Each row has a box, and you type "urgent" next to Asha. Delete Asha.
+- Index keys: "urgent" now appears next to Ravi.
+- Id keys: "urgent" goes away with Asha.`],
+['When is the index OK?',`Only for a fixed list that never changes order, such as the 7 days of the week. Never use \`Math.random()\` as a key, because React would rebuild every row on each render.`],
+['Interview line',`"I use a stable id as the key. An index changes when items are removed or reordered, and state can end up on the wrong row."`]],r:['p1-keys','re-vdom']},
+{id:'note-hash',d:1,g:'DSA in Python',h:'How a hashmap works',s:[
+['What is it?',`A hashmap stores key and value pairs and finds a value very quickly. It is \`dict\` in Python, and \`Map\` or an object in JavaScript.`],
+['Simple example',`A hotel has numbered lockers. A machine turns your name into a locker number. Next time, you go straight to that locker instead of opening every one. The machine is the hash function.`],
+['Why is it fast?',`- List: check one by one, O(n).
+- Hashmap: go straight there, O(1) on average.`],
+['What is a collision?',`Two keys get the same locker. One common fix keeps a small list in that locker. Python looks for another free place instead. If very many keys collide, a lookup becomes O(n), but this is rare.`],
+['When to use it',`When you ask "have I seen this before?", "how many times?" or "which group?"
+- Need a position: store the index.
+- Need how many: store a count.
+- Need a group: store a list.`],
+['Interview line',`"A hash function turns the key into a position, so lookup is O(1) on average. If many keys collide, the worst case is O(n)."`]],r:['arr-hash-lookup','arr-map-object']},
+{id:'note-twosum',d:1,g:'DSA in Python',h:'Two Sum',s:[
+['What is it?',`Find the positions of two numbers that add up to the target.`],
+['Simple example',`You have a ₹3 coin and need ₹6 in total. You ask, "Did I already see a ₹3?" For each number, look for the part that is missing.`],
+['The solution',`One loop. O(n) time and O(n) space.`,`def two_sum(nums, target):
+    seen = {}                        # number -> its index
+    for i in range(len(nums)):
+        need = target - nums[i]
+        if need in seen:             # 1. check first
+            return [seen[need], i]
+        seen[nums[i]] = i            # 2. then store
+    return []
+
+print(two_sum([3, 2, 4], 6))         # [1, 2]
+print(two_sum([2, 7, 11, 15], 17))   # [0, 3]`],
+['The traps',`- Do not compare only neighbours.
+- Store the index, not a count.
+- Check before you store. If not, the same number is used twice.`],
+['What they may ask next',`"What if the array is sorted?" Use two pointers, one at each end: O(n) time and O(1) space.`],
+['Interview line',`"I loop once and keep the numbers I have seen in a hashmap. For each number I check whether its complement is there."`]],r:['arr-two-sum']},
+{id:'note-anagram',d:1,g:'DSA in Python',h:'Group Anagrams',s:[
+['What is it?',`Put the words that use exactly the same letters together.`],
+['Simple example',`Labelled boxes. Sort the letters to make the label: "eat", "tea" and "ate" all become "aet", so they go in the same box.`],
+['The solution',`For n words of up to k letters: O(n · k log k) time.`,`def group_anagrams(words):
+    groups = {}
+    for word in words:
+        key = "".join(sorted(word))
+        if key not in groups:
+            groups[key] = []
+        groups[key].append(word)
+    return list(groups.values())
+
+print(group_anagrams(["eat", "tea", "tan", "ate", "nat", "bat"]))
+# [['eat', 'tea', 'ate'], ['tan', 'nat'], ['bat']]`],
+['The trap',`\`groups[key] = word\` throws the box away and keeps only the last word. \`groups[key].append(word)\` puts the word inside the box.`],
+['What they may ask next',`"Can you avoid sorting?" Count the 26 letters and use the counts as the key: O(n · k).`],
+['Interview line',`"All anagrams have the same sorted letters, so I use the sorted word as the key and a list as the value."`]],r:['arr-anagrams']},
+{id:'note-cost',d:1,g:'DSA in Python',h:'What list operations cost',s:[
+['What is it?',`Interviewers often ask for the time of each line. These few answer most of them.`],
+['Simple example',`People stand in a queue. Adding someone at the end is quick. Adding someone at the front makes everybody move one step.`],
+['In Python and JavaScript',`- Add or remove at the end (\`append\`, \`pop\` or \`push\`, \`pop\`): O(1) on average.
+- Add or remove at the front or middle (\`insert(0, x)\`, \`pop(0)\` or \`unshift\`, \`shift\`): O(n) in general.
+- Read by index (\`nums[5]\`): O(1).
+- Search (\`x in my_list\` or \`includes\`): O(n).
+- Search in a dict or set: O(1) on average.`],
+['The common mistake',`Searching a list inside a loop makes O(n²). Turn the list into a set first.`],
+['Interview line',`"I use a set for membership checks, because searching a list inside a loop makes it O(n²)."`]],r:['arr-cost']},
+{id:'note-promise',d:2,g:'JavaScript',h:'Promises',s:[
+['What is it?',`A promise is an object for a result that is not ready yet, but will come later.`],
+['Simple example',`You order a pizza and get a receipt. The receipt is not the pizza. Later, either the pizza arrives or they tell you it cannot be made. Meanwhile you are free to do other things.`],
+['The 3 states',`- Pending: still waiting.
+- Fulfilled: it worked, and you have a value.
+- Rejected: it failed, and you have an error.
+Once it is fulfilled or rejected, it never changes again.`,`const pizza = new Promise((resolve, reject) => {
+  const shopOpen = true;
+  if (shopOpen) resolve("Pizza is here");
+  else reject(new Error("Shop is closed"));
+});
+
+pizza
+  .then((result) => console.log(result))
+  .catch((err) => console.log(err.message))
+  .finally(() => console.log("Close the app"));
+// Pizza is here
+// Close the app`],
+['Chaining',`Each \`then\` gives a new promise. What you return goes to the next \`then\`. An error skips to the nearest \`catch\`. After the \`catch\`, the chain continues normally.`,`Promise.resolve(1)
+  .then((n) => n + 1)
+  .then((n) => { throw new Error("stop at " + n); })
+  .then(() => console.log("skipped"))
+  .catch((e) => { console.log(e.message); return 10; })
+  .then((n) => console.log(n));
+// stop at 2
+// 10`],
+['Why do we need it?',`Before promises, every step went inside the callback of the step before it. Many steps gave deeply nested code, called callback hell.`],
+['Interview line',`"A promise represents a future result. It starts as pending and settles once, as fulfilled or rejected."`]],r:['p2-once','async-loop']},
+{id:'note-async',d:2,g:'JavaScript',h:'async/await and errors',s:[
+['What is it?',`An easier way to write promises. \`await\` means: wait here for the result, then go to the next line.`],
+['Simple example',`\`then\` is like leaving instructions: "When the pizza comes, call me." \`await\` is like reading steps from top to bottom: get the pizza, then set the table.`],
+['Two rules',`- An \`async\` function always returns a promise, even if you return a plain value.
+- \`await\` pauses only that function. The rest of the app keeps running.`,`async function getName() { return "Asha"; }
+
+console.log(getName());                    // Promise { 'Asha' }
+getName().then((n) => console.log(n));     // Asha`],
+['Handling errors',`Use \`try/catch\`. \`fetch\` does not fail on a 404 or 500. It fails only when there is no proper response, for example when the internet is down. So check \`res.ok\`.`,`async function loadUser() {
+  try {
+    const res = await fetch("/user");
+    if (!res.ok) throw new Error("Server said " + res.status);
+    return await res.json();
+  } catch (err) {
+    console.log("Failed:", err.message);
+    return null;
+  }
+}`],
+['The trap',`Forgetting \`await\`. You then get a promise instead of the value, and \`try/catch\` does not catch its error.`],
+['Interview line',`"I use \`try/catch\` for errors, and with \`fetch\` I also check \`res.ok\`, because a 404 does not reject."`]],r:['p2-async','p2-fetch']},
+{id:'note-all',d:2,g:'JavaScript',h:'Promise.all, allSettled, race and any',s:[
+['What is it?',`Four ways to handle many promises at once.`],
+['Simple example',`You order from 3 restaurants.
+- \`all\`: I need all the food. If one order fails, cancel dinner.
+- \`allSettled\`: tell me how each order went.
+- \`race\`: the first answer decides, even if it is bad news.
+- \`any\`: I eat the first food that arrives.`],
+['When to use each one',`- \`all\`: checkout needs the cart and the address.
+- \`allSettled\`: 100 emails, and you want to know which failed.
+- \`race\`: a timeout, such as giving up after 3 seconds.
+- \`any\`: ask 3 servers and use the first good reply.`,`const sendEmail = async (to) => {
+  if (to === "ravi") throw new Error("Bad address");
+  return "sent to " + to;
+};
+
+Promise.allSettled([sendEmail("asha"), sendEmail("ravi")]).then((results) => {
+  for (const r of results) console.log(r.status, r.value ?? r.reason.message);
+});
+// fulfilled sent to asha
+// rejected Bad address`],
+['How to choose quickly',`Ask: if one fails, is the rest still useful? No means \`all\`. Yes means \`allSettled\`.`],
+['Things to know',`- Results come in the order you wrote them, not the order they finished.
+- When \`all\` fails, the other requests keep running. Use an \`AbortController\` to cancel them.
+- \`any\` fails only if all fail.`],
+['Interview line',`"I use \`Promise.all\` when I need every result, and \`allSettled\` when some can fail without breaking the page."`]],r:['async-combinators','p2-settled','async-all']},
+{id:'note-seq',d:2,g:'JavaScript',h:'One after another, or all together?',s:[
+['What is it?',`You can run async tasks one by one (sequential) or at the same time (parallel).`],
+['Simple example',`Tea, toast and eggs take 1 minute each. One by one takes 3 minutes. All together takes about 1 minute.`],
+['In code',`Each call here takes 1 second.`,`// One by one: about 3 seconds
+const user = await getUser();
+const orders = await getOrders();
+const offers = await getOffers();
+
+// All together: about 1 second
+const results = await Promise.all([getUser(), getOrders(), getOffers()]);`],
+['How to choose',`- The tasks do not need each other: all together.
+- Task 2 needs the result of task 1: one by one.
+- Hundreds of tasks: a few at a time, so the server is not overloaded.`],
+['The trap: forEach does not wait',`\`forEach\` ignores promises, so the next line runs before the work is done.`,`ids.forEach(async (id) => { await save(id); });   // does not wait
+
+for (const id of ids) await save(id);             // one by one
+await Promise.all(ids.map((id) => save(id)));     // all together`],
+['Interview line',`"If the calls do not depend on each other, I run them together with \`Promise.all\`. If one needs the result of another, I await them in order."`]],r:['p2-seq','p2-foreach','async-limit']},
+{id:'note-mw',d:2,g:'Express',h:'Express and middleware',s:[
+['What is Express?',`A small library that makes it easy to build a server in Node. You say: when someone visits this address, run this function.`,`const express = require("express");
+const app = express();
+
+app.get("/hello", (req, res) => res.send("Hi Asha"));
+app.listen(3000);`],
+['What is middleware?',`A function that runs between the request and the final answer. It gets \`req\`, \`res\` and \`next\`.`],
+['Simple example',`An airport. Before the plane you pass the ticket check, security and the gate. Each one says "go ahead" or stops you.`],
+['In code',`\`next()\` means go ahead. Sending a response means stop here.`,`app.use(express.json());              // read the JSON body
+
+app.use((req, res, next) => {         // log every request
+  console.log(req.method, req.url);
+  next();
+});
+
+function checkLogin(req, res, next) {
+  if (!req.headers.authorization) {
+    return res.status(401).json({ error: "Please log in" });
+  }
+  next();
+}
+
+app.get("/orders", checkLogin, (req, res) => res.json({ orders: [] }));`],
+['Two rules',`- They run in the order you write them.
+- Each one must call \`next()\` or send a response. If it does neither, the page keeps loading until it times out.`],
+['Interview line',`"Middleware runs before the route, for things like logging, login checks and reading the body. It passes the request on or ends it."`]],r:['ex-middleware','p2-next']},
+{id:'note-err',d:2,g:'Express',h:'Handling errors in one place',s:[
+['What is it?',`An error handler is a special middleware that catches errors from all your routes. You write it once.`],
+['Simple example',`A hotel has one complaint desk. If something goes wrong in any room, it is sent to that desk.`],
+['In code',`The error handler comes last and has 4 arguments.`,`app.get("/users/:id", async (req, res) => {
+  const user = await findUser(req.params.id);
+  if (!user) {
+    const err = new Error("User not found");
+    err.status = 404;
+    throw err;
+  }
+  res.json(user);
+});
+
+app.use((err, req, res, next) => {
+  const status = err.status || 500;
+  if (status === 500) console.error(err);      // full details, only for us
+  res.status(status).json({
+    error: status === 500 ? "Something went wrong" : err.message,
+  });
+});`],
+['Two kinds of errors',`- Expected, such as a wrong password or a missing user: send a clear 4xx message.
+- Bug: send a plain 500 and log the details. Never show users the full error.`],
+['Express 4 or Express 5?',`In Express 5, an error in an \`async\` route goes to the error handler by itself. In Express 4 you need \`try/catch\` and \`next(err)\`.`],
+['Interview line',`"I keep one error handler with four arguments at the end. Expected errors get a clear 4xx, and bugs are logged and returned as a plain 500."`]],r:['ex-errors','p2-leak']},
+{id:'note-crash',d:2,g:'Express',h:'When the server crashes: graceful shutdown',s:[
+['What is it?',`Some errors escape everything, and Node stops the process.
+- Uncaught exception: an error that no \`try/catch\` caught.
+- Unhandled rejection: a failed promise without a \`catch\`.`],
+['Simple example',`Closing a shop properly. Lock the door, finish serving the people inside, then turn off the lights and leave.`],
+['In code',`\`SIGTERM\` is a polite "please stop". Docker and AWS send it on every deploy.`,`const server = app.listen(3000);
+
+function shutdown(code) {
+  server.close(async () => {             // no new requests, finish the rest
+    await mongoose.disconnect();         // close the database
+    process.exit(code);
+  });
+  setTimeout(() => process.exit(1), 10_000).unref();  // don't wait forever
+}
+
+process.on("uncaughtException", (err) => {
+  console.error(err);
+  shutdown(1);                           // 1 means "it failed"
+});
+process.on("SIGTERM", () => shutdown(0)); // 0 means "normal stop"`],
+['Who starts it again?',`Something outside your code, such as Docker, PM2 or Kubernetes, starts a new copy.`],
+['Why not carry on after the error?',`The app may be in a broken state. A fresh start is safer.`],
+['Interview line',`"I log it, stop taking new requests, finish the current ones, close the database and exit. Then Docker or PM2 starts a new copy."`]],r:['ex-crash','p2-sigterm']},
+{id:'note-redis',d:2,g:'Caching and Redis',h:'Redis, and where caches live',s:[
+['What is it?',`Redis is a very fast data store that keeps its data in memory (RAM). MongoDB keeps its data on disk, so Redis usually answers faster.`],
+['Simple example',`MongoDB is a big cupboard in another room. Redis is your desk: small, but what you need is right there.`],
+['Where can you cache?',`- Browser: images, CSS and JS files.
+- CDN: the same files, on servers near the user.
+- Redis: results of slow queries, and sessions.`],
+['What else is Redis used for?',`- Login sessions shared by all servers.
+- Rate limiting, such as 100 requests a minute per user.
+- Leaderboards, with sorted sets.
+- Simple job queues.`],
+['What should you cache?',`- Good: read often, changes rarely, slow to calculate. A product page opened 5,000 times a minute.
+- Bad: rarely opened, such as a monthly report. The copy is never used again.
+- Bad: must be exact right now, such as seats left while someone pays.`],
+['Interview line',`"I use Redis for data that is read often and changes rarely, and for sessions and rate limits shared between servers."`]],r:['p2-what','be-cache']},
+{id:'note-inval',d:2,g:'Caching and Redis',h:'Keeping the cache correct',s:[
+['What is the problem?',`There are two copies of the data. If the price changes in MongoDB, Redis still has the old price.`],
+['Simple example',`You write the price of tea on a board outside. When the price changes, you must also wipe the board.`],
+['The solution',`Update the database first, then delete the copy. The next reader saves a fresh one.`,`app.put("/products/:id", async (req, res) => {
+  const { id } = req.params;
+  const product = await Product.findByIdAndUpdate(
+    id, { price: req.body.price }, { returnDocument: "after" }
+  );                                        // 1. update the database
+  await redis.del(\`product:\${id}\`);         // 2. wipe the old copy
+  res.json(product);
+});`],
+['Always set a TTL too',`If the delete fails or someone forgets it, the old copy still disappears after the TTL.`],
+['Interview line',`"On a write, I update the database first and then delete the cached key. I also set a TTL, so a mistake fixes itself."`]],r:['p2-stale','be-cache']},
+{id:'note-stampede',d:2,g:'Caching and Redis',h:'Cache stampede: when a popular key expires',s:[
+['What is the problem?',`A popular copy expires. Thousands of requests find Redis empty and all go to the database together. It can slow down or crash.`],
+['Simple example',`The tea flask runs out, and 500 customers walk into the kitchen to make their own tea. It is better if one person makes a new flask and the others wait.`],
+['Three ways to fix it',`- Let only one request rebuild the copy.
+- Give keys slightly different TTLs.
+- Refresh the copy before it expires.`],
+['In code',`\`loadFromDb\` reads MongoDB and saves the copy in Redis. Each server makes one call. To get one call for all servers, use a lock in Redis.`,`let loading = null;
+
+async function getTopProducts() {
+  const saved = await redis.get("top-products");
+  if (saved) return JSON.parse(saved);
+
+  loading ??= loadFromDb().finally(() => { loading = null; });
+  return loading;        // everyone waits for the same promise
+}
+
+const ttl = 60 + Math.floor(Math.random() * 10);   // 60 to 69 seconds`],
+['What if Redis goes down?',`Catch the error and read from the database. The app gets slower but keeps working.`],
+['Interview line',`"I let one request rebuild the key while the others wait, and I add a small random time to each TTL."`]],r:['p2-stampede','be-cache']},
+{id:'note-pall',d:2,g:'Async coding questions',h:'Write your own Promise.all',s:[
+['What is it?',`The interviewer asks you to write \`Promise.all\` without using it. It is one of the most asked JavaScript coding questions.`],
+['Simple example',`You organise a group photo with 3 numbered spots. Each person stands on their own number. You count the arrivals, and when the count is 3 you take the photo. If anyone cannot come, the photo is cancelled.`],
+['The code',`Wrapping each item with \`Promise.resolve\` lets plain values such as 5 work too.`,`function promiseAll(promises) {
+  return new Promise((resolve, reject) => {
+    const results = [];
+    let done = 0;
+    if (promises.length === 0) return resolve([]);
+
+    promises.forEach((p, i) => {
+      Promise.resolve(p)
+        .then((value) => {
+          results[i] = value;                              // own spot
+          done++;                                          // count
+          if (done === promises.length) resolve(results);  // all here
+        })
+        .catch(reject);                                    // cancelled
+    });
+  });
+}
+
+const slow = new Promise((r) => setTimeout(() => r("slow"), 100));
+promiseAll([slow, Promise.resolve("fast"), 5]).then((r) => console.log(r));
+// [ 'slow', 'fast', 5 ]`],
+['The traps',`- Do not use \`push\`. The order would be wrong.
+- Do not check \`results.length\`. If the last one finishes first, the length is already 3 while two spots are empty. Use a counter.`],
+['Interview line',`"I store each result at its own index, count how many have finished, resolve when the count matches, and reject on the first error."`]],r:['async-all','p2-count']},
+{id:'note-retry',d:2,g:'Async coding questions',h:'Retry a failed call',s:[
+['What is it?',`Networks sometimes fail for a second. Retry means trying again a few times before giving up.`],
+['Simple example',`You call a friend and the line is busy. You wait 1 minute, then 2, then 4. After a few tries you stop. Waiting longer each time is called exponential backoff.`],
+['The code',`Pass a function, because a promise cannot run again. \`return await\` is needed, or the \`catch\` never sees the error.`,`const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function retry(fn, times = 3, delay = 500) {
+  for (let attempt = 1; attempt <= times; attempt++) {
+    try {
+      return await fn();
+    } catch (err) {
+      if (attempt === times) throw err;         // last try, give up
+      await wait(delay * 2 ** (attempt - 1));   // wait longer each time
+    }
+  }
+}
+
+let calls = 0;
+const shaky = async () => { if (++calls < 3) throw new Error("busy"); return "worked on try " + calls; };
+retry(shaky, 3, 10).then((r) => console.log(r));
+// worked on try 3`],
+['What should you retry?',`- Yes: a network failure or 503.
+- Yes, but wait longer: 429, too many requests.
+- No: 400, 401 or 404. The same request will fail again.
+- A payment: only with an idempotency key, or you could charge twice.`],
+['Interview line',`"I retry only temporary errors, a limited number of times, and wait longer after each try."`]],r:['p2-retry']},
+{id:'note-limit',d:2,g:'Async coding questions',h:'Many calls, only 5 at a time (skipped, optional)',s:[
+['What is it?',`You must send 1,000 emails. One by one is too slow. All together, the email service refuses many of them. So you keep 5 running at a time.`],
+['Simple example',`A bank with 5 counters and one queue. When a counter is free, the next person goes there.`],
+['Interview line',`"I start a fixed number of workers. Each one takes the next task from a shared index until none are left."`]],r:['async-limit']},
+{id:'note-twoptr',d:2,g:'DSA in Python',h:'Two pointers: a pair in a sorted list',s:[
+['What is it?',`You use two positions in a list and move them step by step, instead of using two loops.`],
+['Simple example',`Friends stand from shortest to tallest. You need two whose heights add up to a target. Put one finger on each end. Too small: move the left finger. Too big: move the right finger.`],
+['The code',`O(n) time and O(1) extra memory. The list must be sorted.`,`def pair_sum(nums, target):
+    left = 0
+    right = len(nums) - 1
+    while left < right:
+        total = nums[left] + nums[right]
+        if total == target:
+            return [left, right]
+        if total < target:
+            left += 1        # too small, so go bigger
+        else:
+            right -= 1       # too big, so go smaller
+    return []
+
+print(pair_sum([2, 5, 8, 12], 13))   # [1, 2]`],
+['Hashmap or two pointers?',`- Sorted list: two pointers, O(1) memory.
+- Not sorted, or you need the original indexes: hashmap, O(n) memory.`],
+['Interview line',`"If the array is sorted, I use two pointers and save memory. If not, I use a hashmap."`]],r:['p2-ptr','arr-two-sum']},
+{id:'note-pali',d:2,g:'DSA in Python',h:'Valid Palindrome',s:[
+['What is it?',`A palindrome reads the same forwards and backwards, such as "madam".`],
+['Simple example',`Two people start at the two ends of a word and walk to the middle, comparing letters. One difference means it is not a palindrome.`],
+['First, the simple version',``,`def is_pali(s):
+    left = 0
+    right = len(s) - 1
+    while left < right:
+        if s[left] != s[right]:
+            return False
+        left += 1
+        right -= 1
+    return True
+
+print(is_pali("madam"), is_pali("hello"))   # True False`],
+['Then skip spaces and symbols',`If one pointer is on a symbol, only that pointer steps. \`isalnum()\` asks: is this a letter or a digit?`,`def is_palindrome(s):
+    left = 0
+    right = len(s) - 1
+    while left < right:
+        if not s[left].isalnum():
+            left += 1
+        elif not s[right].isalnum():
+            right -= 1
+        elif s[left].lower() != s[right].lower():
+            return False
+        else:
+            left += 1
+            right -= 1
+    return True
+
+print(is_palindrome("A man, a plan, a canal: Panama"))   # True`],
+['The traps',`- Forgetting to move the pointers. The loop never ends.
+- Forgetting \`return True\` after the loop, or putting it inside the loop.
+- Naming a variable \`str\`. It is a built-in Python name.`],
+['Interview line',`"I compare from both ends and move inwards. It is O(n) time and O(1) space."`]],r:['p2-pali']},
+{id:'note-zero',d:2,g:'DSA in Python',h:'Move Zeroes: slow and fast pointers',s:[
+['What is it?',`Move all zeroes to the end, keep the order of the others, and change the same list.`],
+['Simple example',`A row of chairs, some empty. Fast walks along looking for people. Slow stands at the next chair to fill. When fast finds a person, they swap, and slow moves one step.`],
+['The solution',`O(n) time and O(1) space.`,`def move_zeroes(nums):
+    slow = 0
+    for fast in range(len(nums)):
+        if nums[fast] != 0:
+            nums[slow], nums[fast] = nums[fast], nums[slow]
+            slow += 1
+    return nums
+
+print(move_zeroes([0, 1, 0, 3, 12]))   # [1, 3, 12, 0, 0]`],
+['Same idea, another question',`Remove duplicates from a sorted list: slow marks the last unique number, and fast looks for a new one.`],
+['Interview line',`"Slow marks where the next non-zero goes, and fast scans the list. Each item is visited once, so it is O(n)."`]],r:['p2-zero']}
+];
+const QS=[
+{id:'arr-hash-lookup',d:1,p:1,t:'Arrays and hashmaps',q:'How does a hashmap give O(1) lookup, and when does it not?',a:`A hash function turns the key into a bucket index, so you jump straight to the bucket instead of scanning.
+- Average lookup, insert and delete are O(1).
+- Worst case is O(n), when many keys land in one bucket.
+- The table grows and rehashes when it gets too full, so an insert is O(1) on average over many inserts, not every time.`,f:'How are collisions handled? By chaining entries in the bucket, or by probing for the next free slot.',s:'10 of 631 interviews (MeetAssist)'},
+{id:'arr-map-object',d:1,t:'Arrays and hashmaps',q:'`Map` or a plain object: when do you use each?',a:`Use an object for a fixed, known shape. Use a \`Map\` for a dictionary that changes while the program runs.
+- \`Map\` keys can be any type. Object keys are strings or symbols.
+- \`Map\` has \`size\`, keeps insertion order and is built for frequent adds and deletes.
+- Objects inherit keys such as \`constructor\`, which can clash with user input.
+- Objects work directly with \`JSON.stringify\`. A \`Map\` does not.`,s:'MeetAssist JavaScript set'},
+{id:'arr-two-sum',d:1,p:1,t:'Arrays and hashmaps',q:'Two Sum: explain how you get from O(n²) to O(n).',a:`Brute force checks every pair. Instead, walk once and remember what you have seen. For each number, ask whether its complement is already in the map. That is O(n) time and O(n) space.
+- Mistake 1: comparing only neighbours, \`i\` and \`i + 1\`.
+- Mistake 2: storing a count. Two Sum needs the index.
+- Mistake 3: storing before checking, so 3 + 3 matches the same 3 twice.`,c:`def two_sum(nums, target):
+    seen = {}                      # number -> its index
+    for i, num in enumerate(nums):
+        need = target - num
+        if need in seen:           # check first
+            return [seen[need], i]
+        seen[num] = i              # then store the index
+    return []
+
+print(two_sum([3, 2, 4], 6))       # [1, 2]`,f:'What if the array is sorted? Two pointers, O(n) time and O(1) space.',s:'9 of 631 interviews (MeetAssist)'},
+{id:'arr-cost',d:1,t:'Arrays and hashmaps',q:'What do `push`, `shift`, `splice` and `includes` cost?',a:`- \`push\` and \`pop\`: O(1) on average.
+- \`shift\`, \`unshift\` and \`splice\`: O(n) in general, because the later items move.
+- \`includes\` and \`indexOf\`: O(n), so using them inside a loop gives O(n²).
+Turn the array into a \`Set\` when you check membership many times.`},
+{id:'arr-anagrams',d:1,p:1,t:'Arrays and hashmaps',q:'How would you group anagrams, and what is the cost?',a:`Give every word a key that is equal for all its anagrams, then collect words by key in a map. The sorted word works as a key: O(n · k log k) for n words of length k. A count of the 26 letters as the key makes it O(n · k).`,c:`def group_anagrams(words):
+    groups = {}
+    for word in words:
+        key = "".join(sorted(word))  # "eat" -> "aet"
+        if key not in groups:
+            groups[key] = []
+        groups[key].append(word)
+    return list(groups.values())
+
+print(group_anagrams(["eat", "tea", "tan", "ate", "nat", "bat"]))`,s:'Angel One SDE-2'},
+
+{id:'js-closure',d:1,p:1,t:'Closures, scope and this',q:'What is a closure, and where have you used one?',a:`A closure is a function together with the variables of the scope it was created in. It can still read and change them after the outer function has returned.
+- Real uses: debounce timers, memoise caches, private state, event handlers, every React hook callback.
+- It keeps the variable itself, not a copy of its value.`,c:`function counter() {
+  let n = 0;
+  return { inc: () => ++n, get: () => n };
+}
+const c = counter();
+c.inc(); c.inc();
+console.log(c.get()); // 2`,f:'Can closures leak memory? Yes, if a long-lived listener or cache holds a function that refers to large data.',s:'22 of 299 interviews (MeetAssist), Arctic Wolf'},
+{id:'js-loop-var',d:1,p:1,t:'Closures, scope and this',q:'What does a `for` loop with `var` and `setTimeout` print, and why?',a:`It prints 3, 3, 3. \`var\` is function-scoped, so all three callbacks share one \`i\`, which is 3 by the time they run. With \`let\`, each turn of the loop gets its own binding, so it prints 0, 1, 2.`,c:`for (var i = 0; i < 3; i++) setTimeout(() => console.log(i)); // 3 3 3
+for (let j = 0; j < 3; j++) setTimeout(() => console.log(j)); // 0 1 2`,f:'How do you fix it without `let`? Pass `i` in: `setTimeout(console.log, 0, i)`, or wrap it in a function call.',s:'Arctic Wolf, senior UI'},
+{id:'js-var-let',d:1,p:1,t:'Closures, scope and this',q:'How do `var`, `let` and `const` differ?',a:`- Scope: \`var\` belongs to the function, \`let\` and \`const\` to the block.
+- Hoisting: all are hoisted. \`var\` starts as \`undefined\`; the other two cannot be read before their line.
+- \`const\` stops reassignment, not mutation. You can still push to a \`const\` array.
+- A top-level \`var\` in a classic script becomes a property of \`window\`.`,s:'27 of 299 interviews (MeetAssist), the most asked in that set'},
+{id:'js-tdz',d:1,p:1,t:'Closures, scope and this',q:'What are hoisting and the temporal dead zone?',a:`Declarations are registered before the code runs. Function declarations are ready to call at once, and \`var\` reads as \`undefined\`. \`let\`, \`const\` and \`class\` exist but throw a \`ReferenceError\` if you touch them before their line. The time between entering the scope and that line is the temporal dead zone.`,c:`console.log(a); // undefined
+console.log(typeof hi); // "function"
+try { b; } catch (e) { console.log(e.name); } // ReferenceError
+var a = 1; let b = 2; function hi() {}`,f:'`undefined` vs not defined? The first is a declared variable with no value. The second is a name that does not exist.',s:'13 of 299 interviews (MeetAssist), NeoKred'},
+{id:'js-this',d:1,p:1,t:'Closures, scope and this',q:'How is `this` decided?',a:`By how the function is called, not where it is written. Quick trick: look left of the dot on the line where it is called. In full, check in this order:
+- Called with \`new\`: the new object.
+- \`call\`, \`apply\` or \`bind\`: the object you pass.
+- \`obj.method()\`: the object before the dot.
+- A plain call: \`undefined\` in strict mode, otherwise the global object.
+Arrow functions skip all of this and use \`this\` from the scope around them.`,c:`"use strict";
+const user = { name: "Asha", hi() { return this?.name; } };
+const f = user.hi;
+console.log(user.hi());         // "Asha"
+console.log(f());               // undefined
+console.log(f.call({ name: "Ravi" })); // "Ravi"`,f:'Why does a class method lose `this` in `onClick`? It is passed as a plain function. Bind it or use an arrow.',s:'EY, Arctic Wolf'},
+{id:'js-bind',d:1,t:'Closures, scope and this',q:'`call`, `apply` and `bind`: what is the difference? Write `bind`.',a:`\`call\` runs the function now with separate arguments. \`apply\` runs it now with an array. \`bind\` returns a new function with \`this\` and any first arguments fixed.`,c:`Function.prototype.myBind = function (ctx, ...first) {
+  const fn = this;
+  return function bound(...rest) {
+    // when used with new, ignore ctx
+    return fn.apply(this instanceof bound ? this : ctx, [...first, ...rest]);
+  };
+};`,f:'This version does not link the prototype of `bound`. Say so, and explain `Object.create(fn.prototype)`.',s:'Swiggy SDE2'},
+{id:'js-proto',d:1,t:'Closures, scope and this',q:'How does prototypal inheritance work?',a:`Every object has a link to another object, its prototype. When a property is missing, the engine looks up that chain until it finds it or reaches \`null\`. \`class\` is mostly cleaner syntax over the same thing: methods live once on \`Class.prototype\` and every instance shares them.`,f:'`Object.create(p)` vs `new F()`? The first only sets the prototype. The second also runs the constructor.',s:'Razorpay senior frontend, Jio engineer list'},
+
+{id:'node-single',d:1,p:1,t:'Node event loop and streams',q:'Node runs your JavaScript on one thread. How does it serve thousands of requests?',a:`Most request time is spent waiting for a database or the network. Node starts that work, gives the waiting to the operating system or libuv, and handles other requests. When a result arrives, its callback is queued.
+- Your JavaScript is single-threaded. The whole process is not.
+- This works well for I/O and badly for CPU-heavy work, which blocks everyone.`,f:'What blocks the loop? Large `JSON.parse`, sync fs or crypto calls, slow regular expressions, big loops.',s:'5 of 107 interviews (MeetAssist), GeeksforGeeks Node report'},
+{id:'node-phases',d:1,p:1,t:'Node event loop and streams',q:'Walk me through the phases of the event loop.',a:`Each turn goes through these in order:
+- Timers: \`setTimeout\` and \`setInterval\` callbacks that are due.
+- Pending callbacks: a few delayed system callbacks.
+- Idle, prepare: used only inside Node.
+- Poll: collects I/O events and runs their callbacks. It can wait here.
+- Check: \`setImmediate\` callbacks.
+- Close: for example a socket's \`close\` event.
+After every single callback, Node empties the \`process.nextTick\` queue and then the promise queue.`,s:'5 of 107 interviews (MeetAssist), BrowserStack, Jio engineer list'},
+{id:'node-order',d:1,t:'Node event loop and streams',q:'In what order do these run: sync code, `nextTick`, promise, `setTimeout`, `setImmediate`?',a:`Sync first, then \`nextTick\`, then promises, then timers and immediates.
+From the main script, \`setTimeout(0)\` and \`setImmediate\` can come in either order. Inside an I/O callback, \`setImmediate\` is always first, because the check phase comes right after poll.`,c:`const fs = require('fs');
+fs.readFile(__filename, () => {
+  setTimeout(() => console.log('timeout'));
+  setImmediate(() => console.log('immediate'));
+  Promise.resolve().then(() => console.log('promise'));
+  process.nextTick(() => console.log('nextTick'));
+  console.log('sync');
+});
+// sync, nextTick, promise, immediate, timeout`,f:'At the top level of an ES module, promise callbacks can run before `nextTick`, since the module itself runs inside a promise job.',s:'Jio engineer list'},
+{id:'node-pool',d:1,t:'Node event loop and streams',q:'What is the libuv thread pool, and how big is it?',a:`It is a small set of threads for work the operating system cannot do asynchronously in a uniform way. The default is 4 threads. Raise it with the \`UV_THREADPOOL_SIZE\` environment variable before the process starts.
+- Uses it: most \`fs\` calls, \`dns.lookup\`, \`crypto.pbkdf2\`, \`zlib\`.
+- Does not use it: normal network sockets, including HTTP.`,f:'Symptom of a full pool? File reads or password hashing slow down together while the CPU is not at its limit.',s:'Jio engineer list'},
+{id:'node-workers',d:1,p:1,t:'Node event loop and streams',q:'Worker threads, child processes or cluster: which one when?',a:`- Worker threads: CPU-heavy JavaScript in the same process. Can share memory through \`SharedArrayBuffer\`.
+- Child process: run another program, or isolate risky work. \`spawn\` runs any command and streams its output; \`fork\` starts a Node script with a message channel.
+- Cluster: several copies of your server sharing one port, to use every core.
+In containers, most teams run one process each and add replicas instead of using cluster.`,f:'How do you use a worker well? Keep a pool. Starting one per request costs too much.',s:'MeetAssist Node set, GeeksforGeeks Node report, Jio engineer list'},
+{id:'node-streams',d:1,p:1,t:'Node event loop and streams',q:'What are streams, and why use them for a 5 GB file?',a:`A stream handles data in chunks, so memory stays small and the first bytes go out at once. \`readFile\` would try to hold the whole file.
+- Four types: Readable, Writable, Duplex, Transform.
+- Use \`pipeline\`. It handles backpressure, passes on errors and closes every stream. Plain \`pipe\` does not clean up on error.`,c:`const { pipeline } = require('stream/promises');
+const fs = require('fs'), zlib = require('zlib');
+
+app.get('/export', async (req, res) => {
+  res.set({ 'Content-Type': 'text/csv', 'Content-Encoding': 'gzip' });
+  try {
+    await pipeline(fs.createReadStream('big.csv'), zlib.createGzip(), res);
+  } catch (err) {
+    console.error(err); // headers are already sent, so only log here
+  }
+});`,s:'MeetAssist Node set, Jio engineer list'},
+{id:'node-backpressure',d:1,t:'Node event loop and streams',q:'What is backpressure?',a:`The reader produces data faster than the writer can take it, so chunks pile up in memory. \`write()\` returns \`false\` when its buffer is full. You should stop reading and carry on at the \`drain\` event. \`pipe\` and \`pipeline\` do this for you.`,f:'Where else does it appear? Queues, bulk database writes, and any slow service behind a fast one.',s:'MeetAssist Node set'},
+{id:'node-modules',d:1,p:1,t:'Node event loop and streams',q:'CommonJS vs ES modules?',a:`- \`require\` loads at run time and synchronously. It can sit inside an \`if\`.
+- \`import\` is resolved before the code runs, which makes tree shaking possible. \`import()\` loads on demand.
+- ES module imports are live links to the exported value. CommonJS gives you the exports object.
+- ES modules have top-level \`await\` and are always in strict mode.`,s:'8 of 107 interviews (MeetAssist)'},
+
+{id:'sd-approach',d:1,p:1,t:'System design basics',q:'How do you start any system design question?',a:`- Clarify: who uses it, the three main features, what is out of scope.
+- Set targets: traffic, data size, latency, how much downtime is acceptable.
+- Define the API and the data model.
+- Draw the simplest design that works: client, load balancer, API, database.
+- Then go deep on the hardest part, and say what breaks first and how you fix it.
+Name the trade-off each time you add a box.`,f:'Kotak\'s interviewer asked for a full diagram within five minutes, so practise a quick first version.',s:'Common to every design round in the question bank'},
+{id:'sd-scaling',d:1,p:1,t:'System design basics',q:'Horizontal vs vertical scaling?',a:`Vertical means a bigger machine: simple, but it has a limit and stays a single point of failure. Horizontal means more machines behind a load balancer: more capacity and better availability, but the app must be stateless. Move sessions to Redis or tokens, and files to object storage.`,f:'What usually becomes the bottleneck next? The database: indexes first, then caching, read replicas, and sharding last.',s:'9 of 1,583 interviews (MeetAssist)'},
+{id:'sd-lb',d:1,p:1,t:'System design basics',q:'What does a load balancer do? Layer 4 vs layer 7?',a:`It spreads traffic across healthy servers and stops sending to those that fail a health check.
+- Layer 4 routes by IP and port. Fast, and it does not read the request.
+- Layer 7 understands HTTP, so it can route by path or header and end TLS.
+- Common methods: round robin, least connections, hashing by client.`,s:'Atlassian SDE-2 follow-up'},
+{id:'sd-consistency',d:1,t:'System design basics',q:'Strong vs eventual consistency, and what does CAP really say?',a:`When the network splits, a distributed system must either refuse some requests to stay consistent, or answer with possibly old data to stay available. Without a split, you can have both.
+- Strong: payments, stock at checkout, seat booking.
+- Eventual: likes, view counts, feeds, search indexes.`,f:'How do you hide lag from users? Read your own writes from the primary, or update the screen first and confirm later.',s:'Kotak SDE-2'},
+{id:'sd-idempotency',d:1,p:1,t:'System design basics',q:'A user clicks Pay twice, or the client retries. How do you avoid charging twice?',a:`Make the operation idempotent. Create one key with the order, and send the same key on every retry, even after a refresh.
+- Insert the key under a unique constraint, with status "processing".
+- If it already exists, return the stored result, or say it is still in progress.
+- Pass the same key to the payment provider.
+Disabling the button helps the user, but does not solve it.`,f:'Why not check first and then insert? Two requests can both pass the check. The unique constraint decides the winner.',s:'13 of 989 backend interviews (MeetAssist), Kotak, PayPal'},
+{id:'sd-monolith',d:1,p:1,t:'System design basics',q:'Monolith or microservices?',a:`Start with a well-organised monolith. It is easier to build, test and debug, and database transactions stay simple. Split out a service when one part needs to scale or deploy alone, or when teams block each other. The price is network failures, distributed data, tracing and more operations work.`,f:'How do the services talk? HTTP or gRPC when you need an answer now, a queue when you do not. Add timeouts, limited retries and a circuit breaker.',s:'31 of 1,583 interviews (MeetAssist), the most asked in that set'},
+
+{id:'async-loop',d:2,t:'Promises and async',q:'What does this print: sync, `await`, promise and `setTimeout` mixed?',a:`Sync code runs first. All microtasks (promise callbacks and code after \`await\`) run next. Timers run last. The part of an async function before its first \`await\` is synchronous.`,c:`console.log(1);
+setTimeout(() => console.log(2));
+(async () => {
+  console.log(3);
+  await null;
+  console.log(4);
+})();
+Promise.resolve().then(() => console.log(5));
+console.log(6);
+// 1 3 6 4 5 2`,s:'26 of 299 interviews ask the event loop (MeetAssist), EY, Flipkart, Arctic Wolf'},
+{id:'async-combinators',d:2,p:1,t:'Promises and async',q:'`Promise.all`, `allSettled`, `race` and `any`: when do you use each?',a:`- \`all\`: you need every result. Rejects at the first failure.
+- \`allSettled\`: show what worked and report what failed, as on a dashboard.
+- \`race\`: first to settle, success or failure. Good for a timeout.
+- \`any\`: first success. Rejects with \`AggregateError\` only if all fail.
+When \`all\` rejects, the other calls keep running. Use an AbortController to stop them.`,s:'9 of 299 interviews (MeetAssist), Intuit'},
+{id:'async-all',d:2,p:1,t:'Promises and async',q:'Write `Promise.all`.',a:`Keep the results in input order, count how many have finished, wrap each item with \`Promise.resolve\` so plain values work, and handle an empty list.`,c:`function promiseAll(items) {
+  return new Promise((resolve, reject) => {
+    const list = [...items], out = new Array(list.length);
+    let left = list.length;
+    if (!left) return resolve(out);
+    list.forEach((p, i) =>
+      Promise.resolve(p).then(v => {
+        out[i] = v;
+        if (--left === 0) resolve(out);
+      }, reject));
+  });
+}`,f:'Common mistakes: using `push`, which loses the order, and forgetting the empty array.',s:'Arctic Wolf, Cimpress, Intuit'},
+{id:'async-limit',d:2,t:'Promises and async',q:'Run 100 API calls with only 5 at a time.',a:`Start 5 runners. Each takes the next task from a shared index until none are left. This keeps 5 calls active all the time, unlike batches, which wait for the slowest call in each batch.`,c:`async function runLimited(tasks, limit) {
+  const out = new Array(tasks.length);
+  let next = 0;
+  async function runner() {
+    while (next < tasks.length) {
+      const i = next++;
+      out[i] = await tasks[i]();
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(limit, tasks.length) }, runner));
+  return out;
+}`,f:'Tasks must be functions. If you pass promises, all the calls have already started.',s:'Zeta SDE-2, FanCode'},
+{id:'js-debounce',d:3,t:'Promises and async',q:'Debounce vs throttle? Write both.',a:`Debounce waits until the calls stop: search boxes, autosave. Throttle runs at most once per interval while calls continue: scroll, resize, drag.`,c:`const debounce = (fn, ms) => {
+  let t;
+  return function (...args) {
+    clearTimeout(t);
+    t = setTimeout(() => fn.apply(this, args), ms);
+  };
+};
+const throttle = (fn, ms) => {
+  let last = -Infinity;
+  return function (...args) {
+    const now = Date.now();
+    if (now - last >= ms) { last = now; fn.apply(this, args); }
+  };
+};`,f:'Is debounce enough for search? No. An old response can still arrive last, so cancel it with AbortController.',s:'Flipkart, Arctic Wolf, Razorpay'},
+
+{id:'ex-middleware',d:2,p:1,t:'Express and backend practices',q:'What is Express middleware, and what if `next()` is never called?',a:`Middleware is a function that gets \`req\`, \`res\` and \`next\`. It can change the request, end the response, or pass control on. They run in the order you register them. If one neither responds nor calls \`next()\`, the request hangs until it times out.`,f:'`next(err)` skips to the error handler.',s:'3 of 107 interviews (MeetAssist), Jio engineer list'},
+{id:'ex-errors',d:2,p:1,t:'Express and backend practices',q:'How do you handle errors in an Express app?',a:`One error handler with four arguments, registered last. Throw typed errors with a status code in the services, and turn them into responses in that one place.
+- Expected errors, such as bad input or not found: return a clear 4xx.
+- Bugs: log with the request id, return a plain 500, never the stack trace.
+Express 5 passes rejected async handlers to it for you. Express 4 needs a wrapper or \`try/catch\`.`,c:`app.use((err, req, res, next) => {
+  if (res.headersSent) return next(err);
+  const status = err.status ?? 500;
+  if (status >= 500) console.error({ id: req.id, err });
+  res.status(status).json({ error: status >= 500 ? 'Something went wrong' : err.message });
+});`,s:'3 of 107 interviews (MeetAssist)'},
+{id:'ex-crash',d:2,p:1,t:'Express and backend practices',q:'What do you do on an uncaught exception or unhandled rejection in production?',a:`The process may be in a broken state, so do not carry on as normal. Log it, stop accepting new requests, let current ones finish for a short time, close database connections, then exit with an error code. The orchestrator starts a new copy. Use the same shutdown path for \`SIGTERM\` on every deploy.`,s:'MeetAssist Node set'},
+{id:'be-cache',d:2,p:1,t:'Express and backend practices',q:'How would you add Redis caching, and how do you keep it correct?',a:`Cache-aside: read Redis; if missing, read the database and store the result with an expiry. On a write, update the database and then delete the key.
+- Always set an expiry, so mistakes fix themselves.
+- Many requests can miss at once when a hot key expires. Let one rebuild it, or vary the expiry times.
+- Do not cache what must be exact, such as a balance at payment time.`,f:'Why delete and not update the key? Two writes at once can leave the older value in the cache.',s:'4 of 989 backend interviews ask Redis (MeetAssist), JioHotstar'},
+{id:'be-rest',d:3,t:'Express and backend practices',q:'PUT vs PATCH vs POST, and which are idempotent?',a:`- POST creates. Repeating it can create twice.
+- PUT replaces the whole resource. Idempotent.
+- PATCH changes some fields. Not guaranteed to be idempotent, for example "add 1".
+- GET and DELETE are idempotent by definition.
+Idempotent means that repeating the call leaves the server in the same state, not that the response is identical.`,s:'6 of 483 full-stack interviews (MeetAssist), NeoSOFT'},
+{id:'be-cors',d:3,t:'Express and backend practices',q:'Why does CORS exist, and what is the OPTIONS request?',a:`Browsers stop a page from reading responses from another origin. CORS headers let the server allow certain origins. For requests that are not simple, such as JSON bodies or custom headers, the browser first sends OPTIONS to ask permission.
+- The server decides, the browser enforces. Postman and curl are not affected.
+- With cookies you must name the exact origin. \`*\` is not allowed.`,f:'CORS does not protect your API. You still need authentication.',s:'Razorpay (two reports)'},
+{id:'be-jwt',d:4,t:'Express and backend practices',q:'How does JWT login work, and where do you store the tokens?',a:`After login the server signs a token with the user id and an expiry. Later requests are checked by signature, with no session lookup. The content is only encoded, so put nothing secret in it.
+- Access token: short life, about 15 minutes, kept in memory.
+- Refresh token: \`httpOnly\`, \`Secure\`, \`SameSite\` cookie, replaced on every use, stored hashed on the server so you can cancel it.
+- \`localStorage\` is readable by any script that gets into the page (XSS).`,f:'How do you log someone out at once? Cancel the refresh token and keep access tokens short, or check a deny list.',s:'4 of 483 full-stack interviews each (MeetAssist)'},
+{id:'be-authz',d:4,t:'Express and backend practices',q:'Authentication vs authorisation? How do you build roles?',a:`Authentication asks who you are. Authorisation asks what you may do. Give roles a set of permissions and check the permission in middleware, not the role name. Then check ownership in the query itself, for example \`findOne({ _id, tenantId })\`, or a user can read others' data by changing the id. Hiding a button in React is not security.`,s:'8 and 3 of 483 full-stack interviews (MeetAssist), Arctic Wolf'},
+{id:'be-ratelimit',d:8,t:'Express and backend practices',q:'How do you rate limit when you run several API servers?',a:`Counters in memory are wrong, because each server sees only its share. Keep the count in Redis, per user or API key, and update it atomically. A token bucket allows short bursts; a sliding window is stricter. Return 429 with \`Retry-After\`. Decide what happens if Redis is down: let requests through for normal routes, block them for login.`,s:'MeetAssist Node and backend sets'},
+{id:'be-leak',d:9,t:'Express and backend practices',q:'Memory keeps growing in a Node service. How do you find the leak?',a:`- Confirm: does memory after garbage collection rise over hours?
+- Take two heap snapshots under load, some time apart, and compare what grew.
+- Usual causes: a cache or map with no limit, listeners added on every request, timers never cleared, large objects held by closures.
+- Fix, then prove it with the same load test.`,s:'3 of 989 backend interviews (MeetAssist), Razorpay'},
+
+{id:'re-render',d:4,t:'React',q:'What makes a component re-render, and how do you stop needless ones?',a:`Its state changes, its parent renders, or a context it reads changes. Props alone do not trigger it; the parent rendering does.
+- First move state down to where it is used, or pass the slow part as \`children\`.
+- Then use \`React.memo\`, with \`useCallback\` and \`useMemo\` for the props it receives.
+- Measure with the Profiler before and after.`,f:'Why does `memo` seem not to work? A new object or function is created on every render and passed as a prop.',s:'16 of 257 interviews (MeetAssist), EY'},
+{id:'re-effect',d:4,t:'React',q:'When does `useEffect` run, and how do you choose its dependencies?',a:`After the browser has usually painted. It runs again when a dependency changes, and cleans up the previous run first. List every reactive value the effect reads. If that makes it run too often, change the code, not the list.
+- You do not need an effect to compute a value from props or state, or to react to a click.
+- In development, Strict Mode runs it twice to expose missing cleanup.`,c:`useEffect(() => {
+  const ctrl = new AbortController();
+  fetch('/api/items?q=' + encodeURIComponent(q), { signal: ctrl.signal })
+    .then(r => r.json()).then(setItems)
+    .catch(e => { if (e.name !== 'AbortError') setError(e); });
+  return () => ctrl.abort();
+}, [q]);`,s:'24 of 257 interviews (MeetAssist), the most asked in that set'},
+{id:'re-vdom',d:4,t:'React',q:'What are the virtual DOM and reconciliation?',a:`Rendering gives React a tree of plain objects. It compares the new tree with the last one and applies only the differences to the real DOM.
+- A different element type at the same place: the old subtree is thrown away, with its state.
+- The same type: update the changed props.
+- Lists: match children by \`key\`.
+It is not always faster than hand-written DOM code. It makes updates predictable at a good cost.`,f:'Why not use the index as key? When you insert or sort, state and inputs stick to the wrong row.',s:'13 of 257 interviews (MeetAssist), PayPal, Intuit'},
+{id:'re-ref',d:4,t:'React',q:'`useState` vs `useRef`? `useEffect` vs `useLayoutEffect`?',a:`Changing state triggers a render. Changing \`ref.current\` does not, so use a ref for DOM nodes, timer ids and values you do not show.
+\`useLayoutEffect\` runs before the browser paints. Use it to measure and move something without a flicker, such as a tooltip. It blocks painting, so prefer \`useEffect\` otherwise.`,s:'Razorpay, 7 of 257 interviews (MeetAssist)'},
+{id:'re-state',d:6,t:'React',q:'Local state, Context, Redux or React Query: how do you choose?',a:`Ask what kind of state it is.
+- Server data: React Query or RTK Query. They handle caching, retries and refreshing.
+- One component or a few near ones: \`useState\`, lifted up when needed.
+- Rarely changing and wide, such as theme or user: Context.
+- Complex client state that changes often in many places: Redux Toolkit or Zustand, with selectors.
+Every consumer of a Context renders when its value changes, which is why it is a poor store for fast updates.`,s:'13 of 257 interviews (MeetAssist), EY'},
+{id:'re-error',d:5,t:'React',q:'What do error boundaries catch, and what do they miss?',a:`They catch errors thrown while rendering, in lifecycle methods and in constructors of the components below them, and show a fallback. They miss event handlers, async code such as \`setTimeout\` or \`fetch\`, server rendering, and errors in the boundary itself. Place several, one per section, so one broken widget does not blank the page.`,s:'Razorpay, Intuit, 3 of 257 interviews (MeetAssist)'},
+{id:'re-list',d:5,t:'React',q:'How do you show 10,000 rows smoothly?',a:`Virtualise: put only the visible rows plus a few extra in the DOM, and keep the full height with a spacer. Use a library such as TanStack Virtual, and mention rows of different heights. Also load pages from the server, use stable keys, and debounce the filters. Trade-offs: browser find and screen readers do not see the rows that are not there.`,s:'Swiggy SDE2, Arctic Wolf'},
+{id:'re-ssr',d:8,t:'React',q:'Next.js: CSR, SSR, SSG and ISR. When do you use each?',a:`- SSG: built once. Marketing pages, docs.
+- ISR: static, rebuilt after a set time or on demand. Product pages.
+- SSR: built per request. Personal pages that need SEO or fresh data.
+- CSR: built in the browser. Dashboards behind a login.
+Hydration then attaches the event handlers to server HTML. It fails to match when the server and browser render different things, such as dates or \`window\` checks.`,f:'Where does `"use client"` go? As low as possible, so less JavaScript is sent.',s:'14 of 47 Next.js interviews (MeetAssist)'},
+
+{id:'mg-why',d:5,t:'MongoDB',q:'Why did you choose MongoDB and not PostgreSQL?',a:`Answer from your data, not from "it is faster".
+- MongoDB fits when you read and write one self-contained document, its fields vary, or you expect to shard.
+- PostgreSQL fits when you have many relations, reports with joins, and strict rules between tables.
+MongoDB has transactions, and PostgreSQL has \`jsonb\`, so neither is a hard limit. Saying "for this part I would now pick SQL" sounds senior.`,s:'10 of 120 interviews (MeetAssist), BrowserStack, Network18, NeoKred'},
+{id:'mg-embed',d:5,t:'MongoDB',q:'Embed or reference? Model orders for a customer.',a:`Embed what you read together and what stays small: the items inside an order. Reference what grows without limit or is shared: orders point to the customer, not an array of orders inside the customer. A document can be at most 16 MB.
+Copy the product name and price into the order, because the order must show what the customer paid even if the price changes later.`,s:'2 of 120 interviews (MeetAssist)'},
+{id:'mg-index',d:6,t:'MongoDB',q:'How do indexes work, and what do they cost?',a:`An index is a sorted B-tree of field values pointing to documents, so a search takes a few steps instead of reading the collection. Each one slows writes and uses memory.
+- Compound order: equality fields, then sort, then range.
+- An index on \`{a, b}\` also serves queries on \`a\`, but not on \`b\` alone.
+- If the index holds every field you return, MongoDB need not read the documents at all.`,c:`// find({ status: 'paid', total: { $gt: 500 } }).sort({ createdAt: -1 })
+db.orders.createIndex({ status: 1, createdAt: -1, total: 1 })`,s:'Jio engineer list, GeeksforGeeks Node report, 2 of 120 interviews (MeetAssist)'},
+{id:'mg-slow',d:6,t:'MongoDB',q:'A query takes 5 seconds. What do you do?',a:`- Run \`explain("executionStats")\`. \`COLLSCAN\` means no index was used.
+- Compare documents examined with documents returned. Far more examined means a poor index.
+- Look for a sort in memory, a regex not tied to the start, or a large \`skip\`.
+- Fix: the right compound index, fewer fields returned, paging by last id instead of \`skip\`.
+- If the query is fine, check for load, locks or a full connection pool.`,s:'MeetAssist MongoDB set, Jio engineer list'},
+{id:'mg-agg',d:7,t:'MongoDB',q:'Write an aggregation for the second-highest price in each category.',a:`Rank inside each category, then keep rank 2. \`$denseRank\` gives equal prices the same rank, so a tie for first does not take second place. In any pipeline, put \`$match\` first so that it can use an index.`,c:`db.products.aggregate([
+  { $setWindowFields: {
+      partitionBy: '$category',
+      sortBy: { price: -1 },
+      output: { rank: { $denseRank: {} } } } },
+  { $match: { rank: 2 } },
+  { $project: { _id: 0, category: 1, name: 1, price: 1 } }
+])`,f:'`$setWindowFields` needs MongoDB 5.0. Before that: group unique prices, sort, take the second.',s:'GeeksforGeeks Node report'},
+{id:'mg-tx',d:7,t:'MongoDB',q:'How do you keep related documents consistent?',a:`A write to one document is atomic, so first try to model the data that way. If several documents must change together, use a transaction, which needs a replica set. Keep it short, and be ready to retry it. Across services, use events with an outbox, or a saga that undoes earlier steps.`,s:'2 of 120 interviews (MeetAssist)'},
+{id:'mg-shard',d:8,t:'MongoDB',q:'Replication vs sharding? How do you pick a shard key?',a:`Replication keeps copies for availability. Sharding splits the data when one server cannot hold it or take the writes.
+A good key has many values, spreads writes, and appears in most queries. A growing key such as a date sends all new writes to one shard. Queries without the key go to every shard.`,f:'Reading from secondaries can return old data. Use it for reports, not right after a write.',s:'Jio engineer list, MeetAssist MongoDB set'},
+
+{id:'dk-what',d:3,t:'Docker and AWS',q:'What does Docker solve, and how is a container different from a virtual machine?',a:`It packs the app with its runtime and libraries, so it runs the same on a laptop, in CI and in production. A virtual machine has its own operating system. Containers share the host's kernel, so they start in about a second and are much smaller, with weaker isolation. An image is the read-only template; a container is a running copy.`,s:'25 and 13 of 146 interviews (MeetAssist)'},
+{id:'dk-file',d:4,t:'Docker and AWS',q:'Write a good Dockerfile for a Node app. Why multi-stage?',a:`Build tools stay in the first stage; only the result goes into the small final image.
+- Copy the lockfile and install before the source, so code changes reuse the cached layer.
+- Run as a non-root user. Add \`node_modules\` and \`.env\` to \`.dockerignore\`.
+- Start \`node\` directly, not through npm, so it receives \`SIGTERM\`.`,c:`FROM node:24-alpine AS build
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build && npm prune --omit=dev
+
+FROM node:24-alpine
+WORKDIR /app
+ENV NODE_ENV=production
+COPY --from=build /app/node_modules ./node_modules
+COPY --from=build /app/dist ./dist
+COPY package.json ./
+USER node
+CMD ["node", "dist/server.js"]`,f:'ENTRYPOINT vs CMD? ENTRYPOINT is the fixed command. CMD gives defaults that `docker run` can replace.',s:'6 of 146 interviews (MeetAssist)'},
+{id:'aws-lambda',d:6,t:'Docker and AWS',q:'Lambda or EC2? And ECS or EKS?',a:`- Lambda: events and uneven traffic. No servers, pay per use, 15-minute limit, cold starts.
+- EC2: full control, steady load, more to maintain.
+- ECS: runs containers with little setup. With Fargate you do not manage servers.
+- EKS: managed Kubernetes, for teams that already need it.
+For one MERN API, ECS on Fargate behind a load balancer is easy to defend.`,f:'How do you reduce cold starts? Smaller bundle, create clients outside the handler, provisioned concurrency.',s:'13 and 5 of 211 interviews (MeetAssist), Craftsmen'},
+{id:'aws-s3',d:6,t:'Docker and AWS',q:'How do users upload files to a private S3 bucket?',a:`The API checks the user, then returns a presigned URL that is valid for a few minutes. The browser sends the file straight to S3, so large files never pass through Node. Choose the object key on the server. A presigned POST can also limit the size. When the file lands, an event goes to SQS, and a worker scans and resizes it.`,f:'Why put SQS before Lambda? It absorbs spikes, limits concurrency, retries, and sends failures to a dead letter queue.',s:'3 of 211 interviews (MeetAssist), Craftsmen'},
+{id:'aws-deploy',d:7,t:'Docker and AWS',q:'How would you deploy your MERN app on AWS?',a:`- React build: S3 behind CloudFront.
+- API: Docker image in ECR, run on ECS Fargate in private subnets, behind an Application Load Balancer.
+- Data: MongoDB Atlas over private networking, plus ElastiCache for Redis.
+- Secrets Manager for keys, IAM roles instead of access keys, CloudWatch for logs and alarms.
+- Pipeline: lint, test, build the image, push, rolling deploy, roll back if health checks fail.`,s:'4 of 211 interviews (MeetAssist), Craftsmen, NeoKred'},
+
+{id:'p1-live',d:1,p:1,t:'Closures, scope and this',q:'Output: `x` is 10 when the inner function is created, then changes to 20. What prints?',a:`20. A closure keeps the variable itself, not a copy of its value at that moment.`,c:`function outer() {
+  let x = 10;
+  const inner = () => console.log(x);
+  x = 20;
+  return inner;
+}
+outer()(); // 20`},
+{id:'p1-counters',d:1,p:1,t:'Closures, scope and this',q:'Output: two counters made by the same function. Do they share `count`?',a:`No, it prints 1 2 1. Each call to the outer function creates new variables, so \`a\` and \`b\` each have their own box with their own \`count\`.`,c:`function makeCounter() {
+  let count = 0;
+  return () => ++count;
+}
+const a = makeCounter(); // box 1
+const b = makeCounter(); // box 2
+console.log(a(), a(), b()); // 1 2 1`},
+{id:'p1-loopfix',d:1,p:1,t:'Closures, scope and this',q:'Make the `var` loop with `setTimeout` print 0 1 2 without `let`.',a:`Keep the \`setTimeout\`. Removing it avoids the question. Give each callback its own copy of \`i\`, either by calling a function on every turn or by passing \`i\` to \`setTimeout\` as an argument.`,c:`for (var i = 0; i < 3; i++) {
+  (function (n) {              // new n on every turn
+    setTimeout(() => console.log(n), 0);
+  })(i);
+}
+// shorter
+for (var k = 0; k < 3; k++) setTimeout(console.log, 0, k);`},
+{id:'p1-once',d:1,p:1,t:'Closures, scope and this',q:'Write `once(fn)`: it runs only the first time and later returns the saved result.',a:`Keep a flag and the result in the outer function. If they were inside the returned function, they would reset on every call.
+- Has it run before? If not, run it, save the result and set the flag.
+- Either way, return the saved result.`,c:`function once(fn) {
+  let called = false, result;
+  return function (...args) {
+    if (!called) {
+      called = true;
+      result = fn.apply(this, args);
+    }
+    return result;
+  };
+}
+const pay = once(() => { console.log("paid"); return "ok"; });
+pay(); // logs "paid", returns "ok"
+console.log(pay()); // ok`,f:'What if `fn` throws? Here it never retries. To allow a retry, set `called = true` after `fn` succeeds.'},
+{id:'p1-sum',d:3,t:'Closures, scope and this',q:'Write `sum(1)(2)(3)()`, which returns 6.',a:`Each call returns a function that remembers the total so far. An empty call returns the total. Otherwise, call \`sum\` again with the new total.`,c:`function sum(a) {
+  return b => b === undefined ? a : sum(a + b);
+}
+console.log(sum(1)(2)(3)()); // 6`,s:'30+ company list on LeetCode Discuss'},
+{id:'p1-hoist',d:1,p:1,t:'Closures, scope and this',q:'Output: what happens when you use a function, a `var` and a `const` before their lines?',a:`- \`function\`: works fully.
+- \`var\`: \`undefined\`. Only the declaration is hoisted, not the value.
+- \`let\`, \`const\`, \`class\`: \`ReferenceError\`.
+- An arrow function follows its variable. With \`var hi = () => {}\`, calling \`hi()\` early gives a \`TypeError\`, because \`hi\` is \`undefined\`.`,c:`greet(); // hello
+console.log(a); // undefined
+try { hi(); } catch (e) { console.log(e.name); } // ReferenceError
+function greet() { console.log("hello"); }
+var a = 5;
+const hi = () => console.log("hi");`},
+{id:'p1-shadow',d:1,p:1,t:'Closures, scope and this',q:'Output: an inner `let x` is declared after `x` is printed. Does it print the outer `x`?',a:`No, it throws a \`ReferenceError\`. The inner \`x\` is hoisted to the top of its block, so it hides the outer one, and it is still in the temporal dead zone. With \`var\` inside a function, the same pattern prints \`undefined\`.`,c:`let x = 1;
+try {
+  console.log(x); // ReferenceError, not 1
+  let x = 2;
+} catch (e) { console.log(e.name); }
+
+var y = 1;
+function f() { console.log(y); var y = 2; }
+f(); // undefined`},
+{id:'p1-dot',d:1,p:1,t:'Closures, scope and this',q:'Output: `bike.show = car.show`, then `bike.show()`. Which brand prints?',a:`KTM. Go to the line where the function is called and look left of the dot. It is \`bike\`, so \`this\` is \`bike\`. Where the function was first written does not matter.`,c:`const car = { brand: "BMW", show() { console.log(this.brand); } };
+const bike = { brand: "KTM", show: car.show };
+bike.show(); // KTM`},
+{id:'p1-lost',d:1,p:1,t:'Closures, scope and this',q:'`const fn = shop.open; fn()`: what happens, and how do you fix it?',a:`In strict mode it throws a \`TypeError\`. Nothing is left of the dot, so \`this\` is \`undefined\`. You copied only the function, not its object.
+- Fix: \`shop.open.bind(shop)\`, or call it as \`() => shop.open()\`.
+- React class components needed \`bind\` for the same reason: \`onClick={this.save}\` passes only the function.`,c:`"use strict";
+const shop = { name: "Chai Point", open() { console.log(this.name); } };
+shop.open(); // Chai Point
+const fn = shop.open;
+try { fn(); } catch (e) { console.log(e.name); } // TypeError
+fn.call({ name: "Starbucks" }); // Starbucks`},
+{id:'p1-timer',d:1,p:1,t:'Closures, scope and this',q:'Inside a method, `setTimeout` with an arrow function or a normal function: which keeps `this`?',a:`The arrow function. It has no \`this\` of its own, so it uses the one from the method around it. A normal function gets a new \`this\` when the timer calls it, so the object is lost.
+Take care: if the method itself is an arrow in an object, \`this\` is not that object. The object's braces do not create a \`this\`.`,c:`const user = {
+  name: "Asha",
+  good() { setTimeout(() => console.log(this.name)); },
+  bad() { setTimeout(function () { console.log(this.name); }); }
+};
+user.good(); // Asha
+user.bad();  // empty in a browser, undefined in Node`},
+
+{id:'p1-block',d:1,p:1,t:'Node event loop and streams',q:'Which of these block the thread: `readFileSync`, `await fetch()`, sorting 10 million items?',a:`The first and the third.
+- \`readFileSync\`: yes. "Sync" in the name means the thread stands and waits.
+- \`await fetch()\`: no. The network does the work and the thread is free.
+- Sorting 10 million items: yes. The thread itself does the work.`},
+{id:'p1-order',d:1,p:1,t:'Node event loop and streams',q:'Output: an `async` function, a promise and a timer. In what order do C, A, F, B, E, D print?',a:`C, A, F, B, E, D. \`E\` cannot come before \`F\`: a \`.then\` never runs straight away, and all normal code finishes first.
+- Now: C, A, F
+- Microtasks: B, E
+- Timers: D`,c:`async function run() {
+  console.log("A");
+  await null;
+  console.log("B");
+}
+console.log("C");
+setTimeout(() => console.log("D"), 0);
+run();
+Promise.resolve().then(() => console.log("E"));
+console.log("F");`},
+{id:'p1-order2',d:1,p:1,t:'Node event loop and streams',q:'Output: normal code, `nextTick`, promise and `setTimeout`.',a:`A, E, D, C, B. Normal code first, then \`nextTick\`, then promises, then timers.`,c:`console.log("A");
+setTimeout(() => console.log("B"), 0);
+Promise.resolve().then(() => console.log("C"));
+process.nextTick(() => console.log("D"));
+console.log("E");`},
+{id:'p1-choose',d:1,p:1,t:'Node event loop and streams',q:'A report takes 1 second in MongoDB and 4 seconds of CPU to build the Excel file. What goes to a worker thread?',a:`Only the Excel part, because it keeps the CPU busy. The MongoDB query just waits, so \`await\` is enough.`,f:'Only 1 of 8 cores is busy and traffic is growing? That is cluster or more containers, not worker threads.'},
+{id:'p1-crash',d:1,p:1,t:'Node event loop and streams',q:'`/download` uses `readFile` on a 500 MB file. It works in testing but crashes with 20 users. Why?',a:`\`readFile\` puts the whole file in memory for each user. 20 users × 500 MB is 10 GB, so the server runs out of memory. In testing there was only one user. Send the file with a stream, so each user needs only a few small pieces in memory.`},
+{id:'p1-dynimport',d:1,p:1,t:'Node event loop and streams',q:'Why is `import` inside an `if` an error, and how do you load a heavy page only when needed?',a:`JavaScript handles every \`import\` before it runs any code, so it cannot wait for the \`if\`. It is a \`SyntaxError\`. Use \`import()\` with brackets, which loads the file when the code reaches it. In React, use \`lazy(() => import("./ChartPage"))\` inside \`Suspense\`, so only the users who open the page download its code.`,s:'EY asked how code splitting was used in a project'},
+{id:'p1-emitter',d:1,t:'Node event loop and streams',q:'What is an `EventEmitter`, and is `emit` asynchronous?',a:`It lets code announce an event with \`emit\` and react to it with \`on\`. \`emit\` is synchronous: it runs the listeners one after another before the next line. Always listen for \`error\`, because an \`error\` event with no listener is thrown.`,s:'Jio engineer list, NeoSOFT'},
+{id:'p1-chain',d:1,t:'Closures, scope and this',q:'Output: a function reads `x`, and is called from a function with its own `x`. Which one prints?',a:`The outer \`x\`, which is 1. JavaScript looks where the function is written, not where it is called. This is lexical scope.`,c:`const x = 1;
+function show() { console.log(x); }
+function run() { const x = 2; show(); }
+run(); // 1`},
+{id:'p1-stateless',d:1,p:1,t:'System design basics',q:'Server 1 keeps a login in its own memory, and the next request goes to Server 3. What happens?',a:`The user looks logged out, because Server 3 cannot see Server 1's memory. Keep sessions in Redis, or use a JWT, so any server can handle any request.`,s:'Practised on Day 1'},
+{id:'p1-photos',d:1,p:1,t:'System design basics',q:'You save uploaded photos in a folder on one server, then grow to 3 servers. What goes wrong?',a:`Photos sometimes do not load, depending on which server the user reaches. Save files in S3 and keep only the link or key in the database.`,s:'Practised on Day 1'},
+{id:'p1-cache',d:1,p:1,t:'System design basics',q:'Which should not come from a cache: a country list, a bank balance before a payment, or old news?',a:`The bank balance. An old value could let someone send money they do not have. Read it fresh from the database.`,s:'Practised on Day 1'},
+{id:'p1-idem',d:1,p:1,t:'System design basics',q:'What does idempotent mean? Which REST methods are idempotent?',a:`Repeating the request has the same effect as making it once. GET, PUT and DELETE are idempotent. POST is not, so a payment needs an idempotency key.`,s:'Practised on Day 1'},
+{id:'p1-setstate',d:1,p:1,t:'React',q:'Output: `count` is 0 and the user clicks once. What number is shown?',a:`2. In this click \`count\` stays 0, so the first two lines both write 1. The function form uses the latest value, so it makes 2.`,c:`function handleClick() {
+  setCount(count + 1);
+  setCount(count + 1);
+  setCount((c) => c + 1);
+}`,s:'Practised on Day 1'},
+{id:'p1-keys',d:1,p:1,t:'React',q:'Why should you not use the array index as a key?',a:`If an item is removed or moved, every index after it changes. React then matches rows wrongly, and typed text or row state can appear on the wrong item. Use a stable id. The index is fine only for a fixed list.`,s:'Practised on Day 1'},
+{id:'p2-once',d:2,p:1,t:'Promises and async',q:`Output: a promise calls \`resolve("A")\`, then \`reject\`, then \`resolve("C")\`. What prints?`,a:`Only A. A promise settles once. Everything after the first \`resolve\` or \`reject\` is ignored.`,s:'Practised on Day 2'},
+{id:'p2-async',d:2,p:1,t:'Promises and async',q:`An \`async\` function returns "Asha". You call it without \`await\` and log it. What prints?`,a:`\`Promise { 'Asha' }\`. An \`async\` function always returns a promise. Use \`await\` to get the value.`,s:'Practised on Day 2'},
+{id:'p2-fetch',d:2,p:1,t:'Promises and async',q:`Does \`fetch\` reject on a 404?`,a:`No. It rejects only when no proper response arrives, such as a network failure. Check \`res.ok\` and throw the error yourself.`,s:'Practised on Day 2'},
+{id:'p2-settled',d:2,p:1,t:'Promises and async',q:`You send 100 emails and want to know which ones failed. \`Promise.all\` or \`allSettled\`?`,a:`\`allSettled\`. It waits for all of them and tells you the status of each. \`all\` stops at the first failure and gives you only that error.`,s:'Practised on Day 2'},
+{id:'p2-seq',d:2,p:1,t:'Promises and async',q:`First get the user, then get the orders with \`user.id\`. Together or one by one?`,a:`One by one, because the second call needs the result of the first. Use \`Promise.all\` only for calls that do not depend on each other.`,s:'Practised on Day 2'},
+{id:'p2-foreach',d:2,p:1,t:'Promises and async',q:`Why does \`forEach\` with an \`async\` function print "Done" too early?`,a:`\`forEach\` ignores the promises that the function returns. Use \`for...of\` with \`await\`, or \`Promise.all\` with \`map\`.`,s:'Practised on Day 2'},
+{id:'p2-next',d:2,p:1,t:'Express and backend practices',q:`A middleware does not call \`next()\` and sends no response. What does the user see?`,a:`The page keeps loading until it times out. Every middleware must call \`next()\` or send a response.`,s:'Practised on Day 2'},
+{id:'p2-leak',d:2,p:1,t:'Express and backend practices',q:`The database error shows a username and server address. What do you send to the user?`,a:`A plain 500, such as "Something went wrong". Keep the full error only in your logs, because the details can help an attacker.`,s:'Practised on Day 2'},
+{id:'p2-sigterm',d:2,p:1,t:'Express and backend practices',q:`20 users are paying when a deploy sends \`SIGTERM\`. What should the server do?`,a:`Stop taking new requests, finish those 20, close the database, and then exit. This is a graceful shutdown.`,s:'Practised on Day 2'},
+{id:'p2-what',d:2,p:1,t:'Express and backend practices',q:`What is best to keep in Redis: a product page opened 5,000 times a minute, a monthly report, or the exact seats left?`,a:`The product page. It is read often and changes rarely. The report is opened too rarely, and the seat count must be exact.`,s:'Practised on Day 2'},
+{id:'p2-stale',d:2,p:1,t:'Express and backend practices',q:`A price changes but the code forgets to delete the Redis copy. The TTL is 10 minutes. What do users see?`,a:`The old price for up to 10 minutes, then the new one. This is why every key needs a TTL.`,s:'Practised on Day 2'},
+{id:'p2-stampede',d:2,p:1,t:'Express and backend practices',q:`10,000 keys are saved at midnight with a TTL of exactly 1 hour. What happens at 1 AM?`,a:`They all expire together, and the database gets a sudden rush. Add a small random time to each TTL.`,s:'Practised on Day 2'},
+{id:'p2-count',d:2,p:1,t:'Promises and async',q:`In your own \`Promise.all\`, why count with a counter and not \`results.length\`?`,a:`If the third promise finishes first, \`results[2]\` makes the length 3 while two spots are empty. It would resolve too early.`,s:'Practised on Day 2'},
+{id:'p2-retry',d:2,p:1,t:'Promises and async',q:`Which errors should you retry: network failure, 503, 401, 404?`,a:`Retry the network failure and 503, because they may work in a moment. Do not retry 401 or 404. Retry a payment only with an idempotency key.`,s:'Practised on Day 2'},
+{id:'p2-ptr',d:2,p:1,t:'Arrays and hashmaps',q:`Sorted list \`[2, 5, 8, 12]\`, target 13. The first total is 14. Which pointer moves, and why?`,a:`The right one. 14 is too big, so you need a smaller number. Then 2 + 8 = 10 is too small, so left moves, and 5 + 8 = 13.`,s:'Practised on Day 2'},
+{id:'p2-pali',d:2,p:1,t:'Arrays and hashmaps',q:`Check if a word is a palindrome without making a new string.`,a:`Compare from both ends and move both pointers inwards. Return False at the first difference, and True after the loop. O(n) time, O(1) space.`,s:'Practised on Day 2'},
+{id:'p2-zero',d:2,p:1,t:'Arrays and hashmaps',q:`Move all zeroes to the end in place, keeping the order.`,a:`Slow marks the next place to fill. Fast scans the list. When fast finds a non-zero, swap it with slow and move slow by one.`,s:'Practised on Day 2'}
+];
+/* Most asked: a high interview count, or reported by at least two named candidates or sources. */
+const MUST=new Set(`arr-hash-lookup arr-two-sum arr-anagrams js-closure js-loop-var js-var-let js-tdz js-this node-single node-phases node-workers node-streams node-modules sd-idempotency sd-monolith async-loop async-combinators async-all async-limit ex-middleware js-debounce be-rest be-cors dk-what be-jwt re-render re-effect re-vdom dk-file mg-why re-list re-state mg-index aws-lambda re-ssr`.split(' '));
+/* DIAGRAMS for topic notes, by note id: [width, height, caption, shapes].
+   bx = box (k: 'hot' accent, 'fill' tinted, 'dash' dashed), ar = arrow, tx = text. \n starts a new line. */
+const tx=(x,y,t,a='middle',k='')=>t.split('\n').map((l,i)=>`<text x="${x}" y="${y+i*16}" text-anchor="${a}" class="${k}">${l}</text>`).join('');
+const bx=(x,y,w,h,t,k='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" class="${k}"/>`+(t?tx(x+w/2,y+h/2+4.5-(t.split('\n').length-1)*8,t,'middle',k&&'t'+k):'');
+const ar=(p,k='')=>`<polyline points="${p}" class="${k}" marker-end="url(#ID)"/>`;
+const DIA={
+'note-scope':[340,196,'A let or const stays in its room. A var can be used in the whole house.',
+ bx(6,6,328,184,'','fill')+tx(18,28,'Function (the house)','start')+bx(20,44,150,130,'')+tx(95,66,'Block { } (a room)')+bx(34,84,52,32,'let b')+bx(94,84,64,32,'const c')+tx(95,142,'stay in the room')+ar('170,100 226,100','hot')+bx(230,84,64,32,'var a','hot')+tx(262,142,'usable in\nthe whole house')],
+'note-closure':[340,200,'Each call to makeCounter packs a new bag, so a and b never share a count.',
+ bx(105,8,130,36,'makeCounter()','fill')+ar('140,44 85,92')+ar('200,44 255,92')+tx(92,70,'call 1','end')+tx(248,70,'call 2','start')+bx(20,96,130,96,'')+bx(190,96,130,96,'')+tx(85,118,'a (function)')+tx(255,118,'b (function)')+bx(38,132,94,46,'bag:\ncount = 2','hot')+bx(208,132,94,46,'bag:\ncount = 1','hot')],
+'note-hoisting':[350,190,'What you get before and after the line where the name is declared.',
+ tx(146,18,'Before its line')+tx(282,18,'After its line')+['function','var','let, const'].map((l,i)=>tx(4,54+i*52,l,'start')).join('')+bx(76,30,140,38,'works','fill')+bx(224,30,120,38,'works','fill')+bx(76,82,140,38,'undefined')+bx(224,82,120,38,'the value','fill')+bx(76,134,140,38,'ReferenceError','hot')+bx(224,134,120,38,'the value','fill')+`<line x1="220" y1="26" x2="220" y2="182" class="dash"/>`],
+'note-this':[350,186,'Look at the call. What is left of the dot, or passed to call, becomes this.',
+ [['shop.open()','shop','fill'],['fn()','undefined','hot'],['fn.call(cafe)','cafe','fill']].map(([a,b,k],i)=>bx(6,10+i*60,116,40,a)+ar(`122,${30+i*60} 224,${30+i*60}`)+tx(172,22+i*60,'this is')+bx(228,10+i*60,116,40,b,k)).join('')],
+'note-single':[350,196,'The waiter hands slow work to the kitchen and keeps serving. Results come back later.',
+ [0,1,2].map(i=>bx(4,14+i*62,56,40,'User '+(i+1))+ar(`60,${34+i*62} 104,${80+i*16}`)).join('')+bx(108,56,82,80,'JS thread\n(waiter)','hot')+ar('190,80 262,80')+tx(226,72,'hands off')+ar('266,114 194,114')+tx(228,132,'result')+bx(266,40,80,112,'Database\nNetwork\nFiles\n(kitchen)','fill')],
+'note-loop':[370,214,'Microtasks run after the normal code, and again after every callback.',
+ bx(6,8,250,50,'1. Now\nnormal code','fill')+ar('131,58 131,80')+bx(6,84,250,50,'2. Microtasks\nnextTick, then promises','hot')+ar('131,134 131,156')+bx(6,160,250,50,'3. Loop phases\ntimers, I/O, setImmediate','fill')+ar('256,185 292,185 292,109 260,109')+tx(300,144,'after each\ncallback','start')],
+'note-phases':[350,376,'Node walks through the 6 phases again and again. Microtasks run after every callback.',
+ [['1. Timers','setTimeout, setInterval',1],['2. Pending callbacks','delayed system callbacks'],['3. Idle, prepare','inside Node only'],['4. Poll','files, network, database',1],['5. Check','setImmediate',1],['6. Close','socket closed']].map(([a,b,k],i)=>bx(6,8+i*62,200,44,a+'\n'+b,k?'fill':'')+(i<5?ar(`106,${52+i*62} 106,${67+i*62}`):'')).join('')+ar('206,340 222,340 222,30 210,30')+bx(240,130,104,92,'Microtasks\nnextTick\npromises','hot')+tx(292,242,'after every\ncallback')+tx(230,22,'next round','start')],
+'note-sd':[350,250,'A request goes down through the parts. The server asks the cache before the database.',
+ bx(105,6,140,34,'User','hot')+ar('175,40 175,60')+bx(105,64,140,34,'Load balancer','fill')+ar('175,98 175,118')+bx(105,122,140,34,'Server')+ar('130,156 70,196')+ar('175,156 175,196')+ar('220,156 280,196')+bx(4,200,108,44,'Cache\nRedis','fill')+bx(121,200,108,44,'Database\nMongoDB','fill')+bx(238,200,108,44,'Files\nS3','fill')],
+'note-lb':[350,176,'Server 2 fails its health check, so users go only to servers 1 and 3.',
+ bx(4,62,70,50,'Users','hot')+ar('74,87 98,87')+bx(102,62,96,50,'Load\nbalancer','fill')+ar('198,76 240,28')+ar('198,98 240,146')+bx(244,6,102,44,'Server 1\nOK')+bx(244,65,102,44,'Server 2\ndown','dash')+bx(244,124,102,44,'Server 3\nOK')],
+'note-stateless':[350,170,'Every server reads from the same shared places, so any server can handle any user.',
+ [0,1,2].map(i=>bx(4,6+i*56,96,42,'Server '+(i+1))+ar(`100,${27+i*56} 206,${[40,83,128][i]}`)).join('')+bx(210,6,136,154,'')+tx(278,26,'Shared')+bx(222,36,112,34,'Redis: login','fill')+bx(222,78,112,34,'S3: photos','fill')+bx(222,120,112,34,'DB: orders','fill')],
+'note-cache':[350,190,'On a miss, the answer is also saved in Redis for next time.',
+ bx(4,20,88,48,'Server','hot')+ar('92,36 226,36')+tx(159,28,'1. look')+bx(230,20,116,48,'Redis','fill')+ar('230,54 96,54')+tx(159,72,'hit: return')+ar('34,68 34,150 226,150')+tx(130,142,'2. miss: ask')+bx(230,126,116,48,'Database')+ar('288,126 288,72','hot')+tx(280,103,'3. save a copy','end')],
+'note-steps':[350,276,'The same five steps work for every design question.',
+ ['1. Ask: features and size','2. APIs and data','3. Draw the parts','4. Go deeper','5. Weak points'].map((t,i)=>bx(65,6+i*54,220,38,t,i?'fill':'hot')+(i<4?ar(`175,${44+i*54} 175,${56+i*54}`):'')).join('')],
+'note-mono':[350,216,'One app with one database, or small apps with their own databases.',
+ tx(80,18,'Monolith')+bx(14,28,132,122,'Users\nMenu\nOrders\nPayments','fill')+ar('80,150 80,172')+bx(30,176,100,34,'Database')+tx(258,18,'Microservices')+['Users','Menu','Orders','Pay'].map((t,i)=>bx(176,28+i*46,74,34,t,'fill')+ar(`250,${45+i*46} 274,${45+i*46}`)+bx(278,28+i*46,66,34,'DB')).join('')],
+'note-idem':[350,234,'The second request finds the same key, so the card is not charged again.',
+ bx(4,6,150,40,'First tap\nkey: order_25','hot')+bx(196,6,150,40,'Second tap\nkey: order_25','hot')+ar('79,46 79,76')+ar('271,46 271,76')+bx(4,80,150,40,'Key is new\nsave it','fill')+bx(196,80,150,40,'Key exists\nstop here','dash')+ar('79,120 79,150')+ar('271,120 271,186')+bx(4,154,150,30,'Charge once')+bx(196,190,150,38,'Return the\nfirst result')+tx(79,206,'status: paid')],
+'note-cap':[350,176,'When the link breaks, choose correct data or an app that always answers.',
+ bx(4,6,120,42,'Server A\nnew price','fill')+bx(226,6,120,42,'Server B\nold price','fill')+tx(175,32,'link broken')+ar('175,48 90,96')+ar('175,48 260,96')+bx(4,100,160,66,'Consistency\nrefuse the request\n(payments)')+bx(186,100,160,66,'Availability\nanswer with old data\n(likes, feeds)')],
+'note-build':[350,150,'The user acts, the state changes, and React draws the screen again.',
+ bx(4,20,96,50,'User types\nor clicks','hot')+ar('100,45 123,45')+bx(127,20,96,50,'State\ntext, todos','fill')+ar('223,45 246,45')+bx(250,20,96,50,'Screen\nrendered')+ar('298,70 298,110 52,110 52,74')+tx(175,128,'the next action')],
+'note-setstate':[350,196,'Each line changes the number on the board. The second line writes the same 1 again.',
+ tx(110,18,'Code')+tx(300,18,'Board')+[['setCount(count + 1)','1'],['setCount(count + 1)','1'],['setCount(c => c + 1)','2']].map(([a,b],i)=>bx(4,30+i*56,212,40,a,i==2?'fill':'')+ar(`216,${50+i*56} 262,${50+i*56}`)+bx(266,30+i*56,68,40,b,i==2?'hot':'')).join('')],
+'note-keys':[350,226,'Asha is deleted. With index keys, the typed note stays in seat 0 and lands on Ravi.',
+ tx(82,18,'key = index')+tx(268,18,'key = id')+bx(4,28,156,36,'0: Asha, urgent','fill')+bx(4,70,156,36,'1: Ravi')+bx(190,28,156,36,'Asha, urgent','fill')+bx(190,70,156,36,'Ravi')+ar('82,106 82,134')+ar('268,106 268,134')+tx(92,125,'delete Asha','start')+bx(4,138,156,36,'0: Ravi, urgent','hot')+bx(190,138,156,36,'Ravi')+tx(82,196,'wrong')+tx(268,196,'correct')],
+'note-bind':[350,150,'All three set this. Only bind waits.',
+ bx(105,6,140,36,'greet + user','hot')+ar('130,42 60,74')+ar('175,42 175,74')+ar('220,42 290,74')+bx(4,78,108,62,'call\nruns now\na, b','fill')+bx(121,78,108,62,'apply\nruns now\n[a, b]','fill')+bx(238,78,108,62,'bind\nfunction\nfor later')],
+'note-proto':[350,176,'child has no greet, so JavaScript looks on its parent.',
+ [['child','name: Asha','hot'],['parent','greet()','fill'],['Object.prototype','toString() and more','']].map(([a,b,k],i)=>bx(65,6+i*62,220,44,a+'\n'+b,k)+(i<2?ar(`175,${50+i*62} 175,${65+i*62}`):'')).join('')],
+'note-hash':[350,150,'The key becomes a locker number, so there is no searching.',
+ bx(4,50,84,46,'Asha','hot')+ar('88,73 114,73')+bx(118,50,96,46,'Hash\nfunction','fill')+ar('214,73 244,73')+[4,5,6].map((n,i)=>bx(248,8+i*46,98,38,n==5?'5: 28':n+': empty',n==5?'fill':'dash')).join('')],
+'note-twosum':[350,176,'Target 6. At number 4 we need 2, and 2 was already seen at index 1.',
+ [3,2,4].map((n,i)=>bx(50+i*88,6,74,44,n+'\nindex '+i,i==2?'hot':'')).join('')+ar('263,50 263,74')+bx(196,78,134,36,'need 6 - 4 = 2')+ar('196,96 164,96')+bx(20,78,140,54,'seen\n3: 0,  2: 1','fill')+tx(175,164,'answer: [1, 2]')],
+'note-anagram':[350,182,'Words with the same sorted letters go into the same box.',
+ ['eat','tea','ate','tan','nat','bat'].map((w,i)=>tx(28,20+i*30,w)).join('')+[[0,1,2],[3,4],[5]].map((g,j)=>g.map(i=>ar(`46,${16+i*30} 126,${[46,121,166][j]}`)).join('')).join('')+bx(130,24,64,44,'aet','hot')+bx(130,106,64,30,'ant','hot')+bx(130,151,64,30,'abt','hot')+ar('194,46 212,46')+ar('194,121 212,121')+ar('194,166 212,166')+bx(216,24,130,44,'eat, tea, ate','fill')+bx(216,106,130,30,'tan, nat','fill')+bx(216,151,130,30,'bat','fill')],
+'note-cost':[350,170,'Adding at the front moves every item. Adding at the end moves nothing.',
+ tx(4,20,'Add at the front: O(n)','start')+bx(4,30,60,36,'new','hot')+[0,1,2].map(i=>bx(84+i*88,30,60,36,'abc'[i],'fill')+(i<2?ar(`${144+i*88},48 ${168+i*88},48`):ar('320,48 344,48'))).join('')+tx(4,102,'Add at the end: O(1)','start')+[0,1,2].map(i=>bx(4+i*68,112,60,36,'abc'[i],'fill')).join('')+bx(208,112,60,36,'new','hot')],
+'note-promise':[350,170,'A promise settles once and then never changes.',
+ bx(4,60,100,46,'Pending\nwaiting','hot')+ar('104,74 196,34')+ar('104,92 196,132')+tx(140,40,'resolve')+tx(140,138,'reject')+bx(200,8,146,50,'Fulfilled\nvalue, then()','fill')+bx(200,108,146,50,'Rejected\nerror, catch()','dash')],
+'note-async':[350,176,'While the function waits, the thread is free for other work.',
+ bx(4,8,150,38,'Start the function','hot')+ar('79,46 79,66')+bx(4,70,150,38,'await fetch()','fill')+ar('79,108 79,128')+bx(4,132,150,38,'Next line runs')+ar('154,89 192,89')+bx(196,62,150,54,'Other code runs\nwhile we wait','dash')],
+'note-all':[350,214,'Order A works, B fails and C is slow. Each method reacts differently.',
+ [['A: worked','fill'],['B: failed','dash'],['C: slow','']].map(([t,k],i)=>bx(4+i*118,6,106,34,t,k)).join('')+[['all','fails when B fails'],['allSettled','lists A, B and C'],['race','first to finish decides'],['any','first success wins']].map(([a,b],i)=>bx(4,56+i*40,110,32,a,'hot')+ar(`114,${72+i*40} 142,${72+i*40}`)+bx(146,56+i*40,200,32,b)).join('')],
+'note-seq':[350,196,'Three tasks of 1 second each: 3 seconds one by one, about 1 second together.',
+ tx(4,18,'One by one: 3 seconds','start')+['user','orders','offers'].map((t,i)=>bx(4+i*114,28,106,32,t,'fill')).join('')+tx(4,90,'All together: about 1 second','start')+['user','orders','offers'].map((t,i)=>bx(4,100+i*32,106,28,t,'hot')).join('')],
+'note-mw':[350,214,'Each step passes the request on or stops it.',
+ ['Request','Log it','Check login','Your route'].map((t,i)=>bx(4,6+i*54,140,38,t,i==0?'hot':i==3?'':'fill')+(i<3?ar(`74,${44+i*54} 74,${56+i*54}`):'')).join('')+tx(84,54,'',)+ar('144,133 206,133')+tx(174,126,'no')+bx(210,114,136,38,'401: log in','dash')+ar('144,187 206,187')+bx(210,168,136,38,'Response','fill')],
+'note-err':[350,176,'All routes send their errors to one place.',
+ [0,1,2].map(i=>bx(4,8+i*56,96,38,['/users','/orders','/pay'][i])+ar(`100,${27+i*56} 136,${[70,83,96][i]}`)).join('')+bx(140,52,84,62,'Error\nhandler','hot')+ar('224,70 250,40')+ar('224,96 250,126')+bx(254,10,92,56,'Expected\nclear 4xx','fill')+bx(254,100,92,56,'Bug\nplain 500\n+ log','fill')],
+'note-crash':[350,222,'Finish the current work before leaving.',
+ ['SIGTERM or crash','Stop new requests','Finish current ones','Close the database, exit','Docker starts a new copy'].map((t,i)=>bx(65,4+i*44,220,30,t,i==0?'hot':i==4?'dash':'fill')+(i<4?ar(`175,${34+i*44} 175,${45+i*44}`):'')).join('')],
+'note-redis':[350,150,'Each place can answer before the request reaches the database.',
+ ['Browser','CDN','Redis','MongoDB'].map((t,i)=>bx(4+i*89,50,74,46,t,i==3?'':i==0?'hot':'fill')+(i<3?ar(`${78+i*89},73 ${89+i*89},73`):'')).join('')+tx(41,118,'on phone')+tx(130,30,'near the user')+tx(219,118,'in memory')+tx(308,30,'on disk')],
+'note-inval':[350,170,'Change the database first, then remove the old copy.',
+ bx(4,60,84,50,'Admin\nnew price','hot')+ar('88,72 196,36')+ar('88,98 196,134')+tx(120,34,'1. update')+tx(120,146,'2. delete')+bx(200,8,146,50,'MongoDB\n₹400','fill')+bx(200,110,146,50,'Redis\nold copy ₹500','dash')],
+'note-stampede':[350,196,'Without a guard, every request hits the database. With one, only a single request does.',
+ tx(80,18,'Problem')+[0,1,2].map(i=>bx(4,30+i*50,66,34,'request','')+ar(`70,${47+i*50} 90,${[82,97,112][i]}`)).join('')+bx(94,72,62,50,'DB\nbusy','hot')+tx(268,18,'Fixed')+[0,1,2].map(i=>bx(184,30+i*50,66,34,i?'waits':'request',i?'dash':'')).join('')+ar('250,47 280,76')+bx(284,72,62,50,'DB\nOK','fill')],
+'note-pall':[350,176,'Each value goes to its own spot. The count decides when to finish.',
+ [['fast: spot 1','done 1'],['5: spot 2','done 2'],['slow: spot 0','done 3']].map(([a,b],i)=>bx(4,6+i*50,130,38,a,'fill')+ar(`134,${25+i*50} 160,${25+i*50}`)+bx(164,6+i*50,74,38,b)).join('')+ar('238,125 262,125')+bx(266,98,80,54,'resolve\nin order','hot')],
+'note-retry':[350,120,'Wait longer after each failed try.',
+ ['Try 1','Try 2','Try 3'].map((t,i)=>bx(4+i*131,40,80,44,t,i==2?'fill':'dash')+(i<2?ar(`${84+i*131},62 ${131+i*131},62`)+tx(109+i*131,32,['500 ms','1000 ms'][i]):'')).join('')+tx(44,106,'failed')+tx(175,106,'failed')+tx(306,106,'worked')],
+'note-limit':[350,186,'A free counter takes the next task from the queue.',
+ bx(4,72,96,44,'Queue\n6, 7, 8 ...','hot')+[1,2,3,4,5].map((n,i)=>bx(220,4+i*36,126,28,'Counter '+n,'fill')+ar(`100,94 216,${18+i*36}`)).join('')],
+'note-twoptr':[350,170,'2 + 12 is too big, so the right pointer moves to 8.',
+ [2,5,8,12].map((n,i)=>bx(31+i*76,30,60,40,''+n,i==0||i==3?'hot':'fill')).join('')+tx(61,92,'left')+tx(289,92,'right')+ar('289,20 217,20 217,28')+tx(253,14,'move')+bx(75,112,200,40,'2 + 12 = 14, target 13')],
+'note-pali':[350,130,'Both pointers walk to the middle and compare letters.',
+ ['m','a','d','a','m'].map((n,i)=>bx(20+i*64,20,54,44,n,i==0||i==4?'hot':i==2?'':'fill')).join('')+ar('47,84 100,84')+ar('303,84 250,84')+tx(47,108,'left')+tx(303,108,'right')],
+'note-zero':[350,196,'Fast finds 1 and swaps it into the place of slow.',
+ [0,1,0,3].map((n,i)=>bx(31+i*76,28,60,40,''+n,n?'fill':'dash')).join('')+tx(61,18,'slow')+tx(137,18,'fast')+ar('137,68 137,84 61,84 61,72')+tx(99,102,'swap')+[1,0,0,3].map((n,i)=>bx(31+i*76,122,60,40,''+n,i==0?'hot':n?'fill':'dash')).join('')+tx(137,182,'slow')+tx(213,182,'fast')],
+'note-pool':[350,196,'Four helpers work at once. A fifth job waits until one of them is free.',
+ bx(4,60,84,56,'JS thread','hot')+ar('88,88 124,88')+bx(128,8,112,166,'')+tx(184,28,'Thread pool')+[0,1,2,3].map(i=>bx(140,38+i*33,88,26,'helper '+(i+1),'fill')).join('')+ar('240,88 266,88')+bx(270,60,76,56,'Files\nCrypto\nzlib','fill')+tx(46,146,'job 5 waits')],
+'note-cluster':[350,210,'Cluster runs several copies of the server. A worker thread adds one more cook inside a copy.',
+ bx(105,6,140,36,'Port 3000','hot')+[0,1,2].map(i=>ar(`175,42 ${59+i*116},70`)+bx(4+i*116,74,110,108,'')+tx(59+i*116,94,'Copy '+(i+1))+bx(14+i*116,104,90,28,'JS thread','fill')).join('')+bx(14,140,90,28,'worker','dash')+tx(175,202,'one process per CPU core')],
+'note-worker':[350,196,'The worker does the heavy loop while the main thread keeps serving users.',
+ tx(6,18,'Main thread','start')+bx(6,28,52,40,'start','fill')+bx(62,28,212,40,'free: serves other users','fill')+bx(278,28,66,40,'answer','fill')+ar('62,72 62,124')+tx(70,102,'workerData','start')+bx(62,128,212,40,'heavy loop','hot')+ar('274,124 274,72')+tx(266,102,'postMessage','end')+tx(62,188,'Worker thread','start')],
+'note-modules':[350,190,'import is handled before the code runs. require and import() load a file when the code reaches them.',
+ bx(6,30,150,44,'Before running','fill')+ar('156,52 188,52')+bx(192,30,152,44,'Code is running','fill')+tx(81,18,'Step 1')+tx(268,18,'Step 2')+ar('81,122 81,80','hot')+ar('268,122 268,80','hot')+bx(16,126,130,44,'import x from','hot')+bx(202,126,132,44,'require()\nimport()','hot')+tx(90,104,'loads here','start')+tx(277,104,'loads here','start')],
+'note-stream':[350,226,'readFile holds the whole file in memory. A stream holds only a few small pieces.',
+ tx(6,18,'readFile','start')+bx(6,30,72,56,'File\n500 MB','fill')+ar('78,58 114,58')+bx(118,26,112,64,'Memory\n500 MB','hot')+ar('230,58 266,58')+bx(270,30,74,56,'User','fill')+tx(6,130,'Stream','start')+bx(6,142,72,56,'File\n500 MB','fill')+ar('78,170 114,170')+bx(118,138,112,64,'')+[0,1,2].map(i=>bx(132+i*30,150,24,18,'','hot')).join('')+tx(174,190,'small pieces')+ar('230,170 266,170')+bx(270,142,74,56,'User','fill')+tx(174,220,'Memory stays low')]
+};
+const fig=id=>{const d=DIA[id];if(!d)return'';const m='ah-'+id;return `<figure><svg viewBox="0 0 ${d[0]} ${d[1]}" role="img" aria-label="${d[2]}"><defs><marker id="${m}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" fill="currentColor"/></marker></defs>${d[3].replaceAll('#ID','#'+m)}</svg><figcaption>${d[2]}</figcaption></figure>`};
+{
+const $=i=>document.getElementById(i),KEY='mern-revision-marks';
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const inl=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');
+const rich=s=>{let h='',ul=0;for(const l of s.split('\n')){if(l.startsWith('- ')){if(!ul){h+='<ul>';ul=1}h+='<li>'+inl(l.slice(2))+'</li>'}else{if(ul){h+='</ul>';ul=0}h+='<p>'+inl(l)+'</p>'}}return h+(ul?'</ul>':'')};
+let marks={};try{marks=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
+const topics=[...new Set(QS.map(x=>x.t))],days=[...new Set(QS.map(x=>x.d))].sort((a,b)=>a-b);
+$('topic').innerHTML='<option value="">All topics</option>'+topics.map(t=>`<option>${esc(t)}</option>`).join('');
+$('day').innerHTML='<option value="">All days</option>'+days.map(d=>`<option value="${d}">Day ${d}</option>`).join('');
+const DK='mern-revision-sessions',now=new Date(),iso=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
+let done={};try{done=JSON.parse(localStorage.getItem(DK))||{}}catch{}
+$('road').innerHTML=PLAN.map(([dt,...ss],i)=>{const n=i+1,[y,m,d]=dt.split('-').map(Number),date=new Date(y,m-1,d).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}),here=dt===iso,has=QS.filter(x=>x.d===n).length;
+return `<details id="day-${n}"${here?' open class="now"':''}><summary><span>Day ${n}, ${date}${here?' (today)':''}<em>${inl(ss[1])} / ${inl(ss[2])}</em></span><span class="st"></span></summary><div class="ans">${ORDER.map(k=>[ss[k],k]).map(([x,k])=>`<label><input type="checkbox" id="s${n}-${k+1}"${done[n+'-'+(k+1)]?' checked':''}><span>${KINDS[k]}</span><b>${inl(x)}</b></label>`).join('')}${has?`<div class="mark"><button data-go="${n}">Show the ${has} Day ${n} question${has===1?'':'s'}</button></div>`:''}</div></details>`}).join('');
+const road=()=>{let all=0;PLAN.forEach((_,i)=>{const n=i+1,k=[1,2,3,4,5].filter(j=>done[n+'-'+j]).length;all+=k;const st=$('day-'+n).querySelector('.st');st.textContent=k?k+' of 5 done':'';st.className='st'+(k===5?' k':'')});$('done').textContent=all+' of 50 sessions done'};
+$('road').addEventListener('change',e=>{const k=e.target.id.slice(1);if(e.target.checked)done[k]=1;else delete done[k];try{localStorage.setItem(DK,JSON.stringify(done))}catch{}road()});
+$('road').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;$('day').value=b.dataset.go;$('topic').value=$('q').value='';for(const i of['only','must','prac'])$(i).ariaPressed='false';paint();$('qs').scrollIntoView()});
+road();
+$('list').innerHTML=topics.map(t=>`<section><h2><span>${esc(t)}</span><small></small></h2><div>${QS.filter(x=>x.t===t).map(x=>`<details id="${x.id}"><summary><span>${inl(x.q)}</span><span class="st"></span></summary><div class="ans">${rich(x.a)}${x.c?`<pre tabindex="0"><code>${esc(x.c)}</code></pre>`:''}${x.f?`<p><strong>Follow-up:</strong> ${inl(x.f)}</p>`:''}<p class="src">Day ${x.d}${MUST.has(x.id)?'. Most asked':''}${x.p?'. Practised':''}${x.w?', and missed the first time':''}${x.s?'. Reported by: '+esc(x.s):''}</p><div class="mark"><button data-m="k">I knew this</button><button data-m="r">Revise again</button></div></div></details>`).join('')}</div></section>`).join('')+'<p id="none" hidden>No questions match. Clear the search or choose another day or topic.</p>';
+$('ncount').textContent=NOTES.length+' topics';
+$('notes').innerHTML=[...new Set(NOTES.map(n=>`Day ${n.d}: ${n.g}`))].map(g=>`<h3>${g}</h3><div>${NOTES.filter(n=>`Day ${n.d}: ${n.g}`===g).map(n=>`<details id="${n.id}"><summary><span>${esc(n.h)}</span></summary><div class="ans">${n.s.map(([h,t,c],i)=>`<h4>${esc(h)}</h4>${rich(t)}${i?'':fig(n.id)}${c?`<pre tabindex="0"><code>${esc(c)}</code></pre>`:''}`).join('')}<h4>Practise these questions</h4><div class="go">${n.r.map(i=>`<button data-q="${i}">${inl(QS.find(x=>x.id===i).q)}</button>`).join('')}</div></div></details>`).join('')}</div>`).join('');
+$('notes').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;$('q').value=$('day').value=$('topic').value='';for(const i of['only','must','prac'])$(i).ariaPressed='false';paint();const d=$(b.dataset.q);d.open=true;d.scrollIntoView();d.querySelector('summary').focus({preventScroll:true})});
+const byId=Object.fromEntries(QS.map(x=>[x.id,x]));
+const text=Object.fromEntries(QS.map(x=>[x.id,[x.q,x.a,x.c,x.f,x.s,x.t].join(' ').replaceAll('`','').toLowerCase()]));
+const paint=()=>{
+  let k=0,r=0,shown=0;const q=$('q').value.trim().toLowerCase(),only=$('only').ariaPressed==='true';
+  for(const s of document.querySelectorAll('section')){let n=0;
+    for(const d of s.querySelectorAll('details')){const x=byId[d.id],m=marks[d.id];
+      if(m==='k')k++;if(m==='r')r++;
+      const st=d.querySelector('.st');st.className='st '+(m||'');st.textContent=m==='k'?'Known':m==='r'?'Revise':'';
+      d.querySelectorAll('[data-m]').forEach(b=>b.ariaPressed=String(b.dataset.m===m));
+      d.hidden=!((!q||text[d.id].includes(q))&&(!$('day').value||x.d==$('day').value)&&(!$('topic').value||x.t===$('topic').value)&&(!only||m==='r')&&($('must').ariaPressed!=='true'||MUST.has(d.id))&&($('prac').ariaPressed!=='true'||x.p));
+      if(!d.hidden)n++}
+    s.hidden=!n;shown+=n;s.querySelector('small').textContent=n+(n===1?' question':' questions')}
+  $('none').hidden=!!shown;
+  $('bar').innerHTML=`<i style="width:${k/QS.length*100}%"></i><b style="width:${r/QS.length*100}%"></b>`;
+  $('count').textContent=`${k} known, ${r} to revise, ${QS.length-k-r} not marked yet`;
+};
+$('list').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const d=b.closest('details');
+  if(marks[d.id]===b.dataset.m)delete marks[d.id];else marks[d.id]=b.dataset.m;
+  try{localStorage.setItem(KEY,JSON.stringify(marks))}catch{}paint()});
+for(const i of['q','day','topic'])$(i).addEventListener('input',paint);
+$('only').addEventListener('click',()=>{$('only').ariaPressed=String($('only').ariaPressed!=='true');paint()});
+for(const i of['must','prac'])$(i).addEventListener('click',()=>{$(i).ariaPressed=String($(i).ariaPressed!=='true');paint()});
+$('all').addEventListener('click',()=>{const o=$('all').ariaPressed!=='true';$('all').ariaPressed=String(o);$('all').textContent=o?'Close all':'Open all';document.querySelectorAll('#list details').forEach(d=>d.open=o)});
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({q:$('q').value,day:$('day').value,topic:$('topic').value,only:$('only').ariaPressed,must:$('must').ariaPressed,prac:$('prac').ariaPressed,open:[...document.querySelectorAll('details[open]')].map(d=>d.id)}));
+const start=s=>{if(s?.open){$('q').value=s.q||'';$('day').value=s.day||'';$('topic').value=s.topic||'';$('only').ariaPressed=s.only||'false';$('must').ariaPressed=s.must||'false';$('prac').ariaPressed=s.prac||'false';s.open.forEach(i=>{if($(i))$(i).open=true})}paint()};
+hot?.ready?hot.ready(start):start();
+}
+</script></body></html>
